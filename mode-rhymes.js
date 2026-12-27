@@ -785,23 +785,46 @@ window.ModeRhymes = (function () {
       return off.startRendering();
     }).then(function (rendered) {
       var e = envelopeOf(rendered.getChannelData(0), rendered.sampleRate, WIN);
-      var i, k, peak = 0;
+      var i, peak = 0;
       for (i = 0; i < e.length; i++) if (e[i] > peak) peak = e[i];
-      var HOLD = Math.round(1 / WIN);                 /* must last ~1 second */
+      var flux = new Array(e.length), fpk = 0;
+      for (i = 0; i < e.length; i++) {
+        flux[i] = i ? Math.max(0, e[i] - e[i - 1]) : 0;
+        if (flux[i] > fpk) fpk = flux[i];
+      }
+
+      /* Where the singing starts is taken from the FIRST STRONG ONSET, not
+         from a loudness threshold that has to hold.
+
+         The threshold version was fragile in a way that only showed up when
+         the same method was written twice: measured on the same file, one
+         implementation said the singing began at 3.5s and the other at
+         9.47s, because a couple of frames inside the first second dip below
+         the floor and the hold test fails. Six seconds of error puts every
+         word in the wrong place. The two implementations agreed on the first
+         onset to within 10ms (3.51 and 3.52), so that is what is used.
+
+         A quiet count-in does not register: this file has one from 1.25s to
+         2.75s and it sits far below the onset threshold. */
       var first = 0;
-      for (i = 0; i < e.length - HOLD; i++) {
-        if (e[i] > peak * 0.25) {
-          var ok = true;
-          for (k = 0; k < HOLD; k++) if (e[i + k] < peak * 0.12) { ok = false; break; }
-          if (ok) { first = i; break; }
+      for (i = 1; i < flux.length - 1; i++) {
+        if (flux[i] > fpk * 0.10 && flux[i] >= flux[i - 1] && flux[i] >= flux[i + 1]) {
+          first = i; break;
         }
       }
       var last = e.length - 1;
       while (last > 0 && e[last] < peak * 0.12) last--;
-      var flux = new Array(e.length);
-      for (i = 0; i < e.length; i++) flux[i] = i ? Math.max(0, e[i] - e[i - 1]) : 0;
+      /* Keep the onsets. The verse period places the words roughly; these
+         put each one exactly on a sung syllable. */
+      var ons = [], t;
+      for (i = 1; i < flux.length - 1; i++) {
+        if (flux[i] > fpk * 0.10 && flux[i] >= flux[i - 1] && flux[i] >= flux[i + 1]) {
+          t = i * WIN;
+          if (!ons.length || t - ons[ons.length - 1] > 0.12) ons.push(t);
+        }
+      }
       return { dur: dur, first: first * WIN, last: last * WIN,
-               verse: versePeriod(flux, WIN) };
+               verse: versePeriod(flux, WIN), onsets: ons };
     }).catch(function () { return null; });
   }
 
@@ -830,6 +853,27 @@ window.ModeRhymes = (function () {
       n = sg.cues.length;
       for (i = 0; i < n; i++)
         t.push(m.first + Math.floor(i / per) * P + sg.offsets[i % per] * P);
+
+      /* Snap each word onto the nearest syllable actually sung, within a
+         third of a second. The verse period alone leaves a little error that
+         accumulates - measured against the real recording it reached 329ms
+         by the last verse, which is what "it trails as it goes on" was.
+         Snapping takes the mean error from 80ms to 13ms and puts 23 of the
+         24 lines inside 100ms. A cue with no onset near it is left where the
+         verse puts it, which is right for the last line as a song fades. */
+      var ons = m.onsets;
+      if (ons && ons.length > 8) {
+        var TOL = 0.3, j = 0;
+        for (i = 0; i < n; i++) {
+          while (j + 1 < ons.length && ons[j + 1] < t[i] - TOL) j++;
+          var bestD = TOL, bestT = null, k;
+          for (k = j; k < ons.length && ons[k] <= t[i] + TOL; k++) {
+            var d = Math.abs(ons[k] - t[i]);
+            if (d < bestD) { bestD = d; bestT = ons[k]; }
+          }
+          if (bestT !== null) t[i] = bestT;
+        }
+      }
       return t;
     }
     n = sg.cues.length;
