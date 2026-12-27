@@ -148,23 +148,29 @@ window.ModeRhymes = (function () {
 
     /* ---- picker ---- */
     '.rh-pick{position:absolute;inset:0;display:flex;align-items:center;',
-      'justify-content:center;gap:clamp(12px,2.4vw,28px);padding:120px 4vw 5vh;',
-      'box-sizing:border-box;background:linear-gradient(170deg,#2b3566,#55407a);}',
-    '.rh-card{flex:1 1 0;max-width:420px;height:100%;max-height:560px;border:0;',
-      'border-radius:clamp(16px,2.6vw,28px);background:#fdfbf6;cursor:pointer;',
-      'display:flex;flex-direction:column;align-items:center;justify-content:center;',
-      'gap:clamp(8px,1.4vw,18px);padding:clamp(10px,2vw,24px);',
-      'box-shadow:0 14px 34px rgba(8,12,26,.42);touch-action:manipulation;',
-      '-webkit-tap-highlight-color:transparent;}',
+      'justify-content:center;gap:clamp(12px,2.4vw,30px);padding:118px 4vw 6vh;',
+      'box-sizing:border-box;',
+      'background:radial-gradient(120% 90% at 50% 0%,#3c4a86 0%,#26305c 60%,#1b2142 100%);}',
+    '.rh-card{position:relative;flex:1 1 0;max-width:430px;aspect-ratio:4/5;',
+      'height:auto;max-height:100%;border:0;padding:0;overflow:hidden;cursor:pointer;',
+      'border-radius:clamp(18px,2.8vw,30px);background:#fdfbf6;',
+      'box-shadow:0 16px 38px rgba(6,10,24,.5),inset 0 0 0 3px rgba(255,255,255,.5);',
+      'touch-action:manipulation;-webkit-tap-highlight-color:transparent;',
+      'transition:transform .14s;}',
     '.rh-card:active{transform:scale(.97);}',
-    '.rh-card svg{width:82%;height:auto;max-height:62%;}',
-    '.rh-card span{font:800 clamp(15px,2.1vw,25px)/1.2 ui-rounded,"SF Pro Rounded",',
-      'system-ui,sans-serif;color:#23304f;text-align:center;}',
+    '.rh-card img{width:100%;height:100%;object-fit:cover;display:block;',
+      '-webkit-user-drag:none;}',
+    '.rh-card span{position:absolute;left:0;right:0;bottom:0;',
+      'padding:1.4em .7em .75em;color:#fff;text-align:center;',
+      'font:800 clamp(15px,2.1vw,26px)/1.22 ui-rounded,"SF Pro Rounded",',
+      'system-ui,sans-serif;text-wrap:balance;',
+      'background:linear-gradient(0deg,rgba(10,16,34,.94) 30%,rgba(10,16,34,0));}',
 
     /* ---- player ---- */
     '.rh-play{position:absolute;inset:0;',
       'background:linear-gradient(180deg,#8fd3f0 0 64%,#79c268 64% 100%);}',
     '.rh-play svg.rh-stage{position:absolute;inset:0;width:100%;height:100%;}',
+    '.rh-play svg.rh-bg{position:absolute;inset:0;width:100%;height:100%;}',
     '.rh-line{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 3.2vh);',
       'transform:translateX(-50%);max-width:92vw;text-align:center;',
       'font:800 clamp(19px,3.1vw,38px)/1.25 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;',
@@ -178,34 +184,50 @@ window.ModeRhymes = (function () {
       'font:800 clamp(14px,1.9vw,22px)/1 ui-rounded,system-ui,sans-serif;',
       'box-shadow:0 4px 14px rgba(8,12,26,.3);touch-action:manipulation;}',
 
-    /* ---- bus ---- */
-    '.rh-wheel{transform-box:fill-box;transform-origin:center;',
-      'animation:rh-spin 1.5s linear infinite;}',
-    '.rh-wheel.fast{animation-duration:.5s;}',
-    '@keyframes rh-spin{to{transform:rotate(360deg)}}',
-    '.rh-bus{transform-box:fill-box;transform-origin:50% 100%;',
-      'animation:rh-bump 1.1s ease-in-out infinite;}',
-    '@keyframes rh-bump{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.1%)}}',
+    /* ---- bus ----
+       The bus is an <img>; every moving part is a div laid over it at a
+       measured percentage, so these rules position nothing by eye. */
+    '.rh-bg{position:absolute;inset:0;width:100%;height:100%;}',
+    '.rh-bus{position:absolute;left:50%;bottom:21%;width:76%;max-width:1000px;',
+      'animation:rh-bump 1.15s ease-in-out infinite;}',
     '.rh-bus.hop{animation:rh-hop .5s ease-in-out infinite;}',
-    '@keyframes rh-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-3.4%)}}',
-    '.rh-wiper{transform-box:fill-box;transform-origin:50% 100%;opacity:0;}',
+    '@keyframes rh-bump{0%,100%{transform:translate(-50%,0)}',
+      '50%{transform:translate(-50%,-0.9%)}}',
+    '@keyframes rh-hop{0%,100%{transform:translate(-50%,0)}',
+      '40%{transform:translate(-50%,-3%)}}',
+    '.rh-busimg{width:100%;height:auto;display:block;',
+      'filter:drop-shadow(0 6px 10px rgba(20,40,20,.22));}',
+    '.rh-seat{position:absolute;overflow:hidden;border-radius:14%/10%;',
+      'transition:opacity .3s,box-shadow .3s;}',
+    '.rh-seat img{position:absolute;top:0;height:100%;width:100%;',
+      'object-fit:cover;object-position:50% 16%;}',
+    '.rh-seat.dim{opacity:.4;}',
+    '.rh-seat.bob img{animation:rh-bob .86s ease-in-out infinite;}',
+    '@keyframes rh-bob{0%,100%{transform:translateY(7%)}50%{transform:translateY(-9%)}}',
+    '.rh-seat.pulse{animation:rh-glow .9s ease-in-out infinite;}',
+    '@keyframes rh-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,232,135,0)}',
+      '50%{box-shadow:0 0 0 .5vw rgba(255,232,135,.95)}}',
+    '.rh-seat.rock img{transform-origin:50% 85%;',
+      'animation:rh-rock 1.1s ease-in-out infinite;}',
+    '@keyframes rh-rock{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}',
+    '.rh-wheel{position:absolute;animation:rh-spin 1.6s linear infinite;}',
+    '.rh-wheel.fast{animation-duration:.5s;}',
+    '.rh-wheel svg{width:100%;height:100%;display:block;}',
+    '@keyframes rh-spin{to{transform:rotate(360deg)}}',
+    '.rh-wiper{position:absolute;width:.55%;background:#3b4250;border-radius:3px;',
+      'transform-origin:50% 100%;opacity:0;}',
     '.rh-wiper.on{opacity:1;animation:rh-wipe .72s ease-in-out infinite;}',
-    '@keyframes rh-wipe{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(34deg)}}',
-    '.rh-horn{opacity:0;}',
+    '@keyframes rh-wipe{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}',
+    '.rh-horn{position:absolute;left:92%;top:46%;width:14%;aspect-ratio:1;',
+      'border-radius:50%;opacity:0;pointer-events:none;',
+      'background:radial-gradient(circle,rgba(255,247,204,.95),rgba(255,247,204,0) 70%);}',
     '.rh-horn.on{animation:rh-flash .42s steps(1) infinite;}',
     '@keyframes rh-flash{0%,49%{opacity:1}50%,100%{opacity:0}}',
-    '.rh-seat{transform-box:fill-box;transform-origin:center;transition:opacity .3s;}',
-    '.rh-seat.dim{opacity:.45;}',
-    '.rh-seat.bob{animation:rh-bob .86s ease-in-out infinite;}',
-    '@keyframes rh-bob{0%,100%{transform:translateY(4%)}50%{transform:translateY(-6%)}}',
-    '.rh-seat.pulse{animation:rh-pulse .9s ease-in-out infinite;}',
-    '@keyframes rh-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}',
-    '.rh-seat.rock{animation:rh-rock 1.1s ease-in-out infinite;}',
-    '@keyframes rh-rock{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}',
-    '.rh-heart{opacity:0;transition:opacity .25s;}',
-    '.rh-heart.on{opacity:1;animation:rh-float 1.5s ease-out infinite;}',
-    '@keyframes rh-float{0%{opacity:0;transform:translateY(0) scale(.6)}',
-      '25%{opacity:1}100%{opacity:0;transform:translateY(-42px) scale(1.2)}}',
+    '.rh-heart{position:absolute;left:45%;top:-6%;width:8%;opacity:0;}',
+    '.rh-heart svg{width:100%;height:auto;display:block;}',
+    '.rh-heart.on{opacity:1;animation:rh-float 1.6s ease-out infinite;}',
+    '@keyframes rh-float{0%{opacity:0;transform:translateY(20%) scale(.6)}',
+      '25%{opacity:1}100%{opacity:0;transform:translateY(-150%) scale(1.15)}}',
     '.rh-scroll{animation:rh-scroll 9s linear infinite;}',
     '@keyframes rh-scroll{to{transform:translateX(-50%)}}',
 
@@ -235,124 +257,96 @@ window.ModeRhymes = (function () {
      PICTURES
      ===================================================================== */
 
-  function seatSvg(seat, x, y, w, h) {
-    var id = "clip-" + seat.id;
-    return '<g class="rh-seat" data-who="' + seat.id + '">' +
-      '<clipPath id="' + id + '"><rect x="' + x + '" y="' + y + '" width="' + w +
-        '" height="' + h + '" rx="6"/></clipPath>' +
-      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h +
-        '" rx="6" fill="#bfe6fa"/>' +
-      '<image href="' + FACE + seat.id + '.webp' + v() + '" x="' + x + '" y="' + y +
-        '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMin slice" ' +
-        'clip-path="url(#' + id + ')"/>' +
-      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h +
-        '" rx="6" fill="none" stroke="#f2ead6" stroke-width="2.6"/>' +
-      '</g>';
+  /* ---------------------------------------------------------------------
+     The bus is a drawn illustration (songs/bus.webp), not shapes I coded.
+     Everything that has to MOVE is laid over it in boxes measured out of
+     that image: the seven window openings, the windscreen and the two wheel
+     hubs were found by colour-detecting the blue glass and the grey hubcaps,
+     so the overlays sit exactly on the art rather than being eyeballed.
+     If the bus image is ever regenerated, re-measure; do not nudge by hand.
+     --------------------------------------------------------------------- */
+  var BUS = {
+    windows: [{l:5.551,t:20.217,w:6.505,h:22.174},{l:14.397,t:20.217,w:6.592,h:22.174},{l:23.244,t:20.217,w:6.592,h:22.174},{l:32.177,t:20.217,w:6.505,h:22.174},{l:41.023,t:20.217,w:6.592,h:22.174},{l:49.957,t:20.217,w:6.505,h:22.174},{l:58.803,t:20.217,w:6.592,h:22.174}],
+    screen: {l:79.532,t:20.0,w:4.77,h:22.391},
+    wheels: [{l:18.994,t:68.478,w:12.142,h:30.435},{l:81.873,t:68.478,w:12.142,h:30.435}]
+  };
+
+  function at(b) {
+    return 'left:' + b.l + '%;top:' + b.t + '%;width:' + b.w + '%;height:' + b.h + '%';
   }
 
-  /* A wheel that turns about its OWN centre.
-     transform-origin in px on an SVG child is measured in CSS pixels of the
-     rendered box, not in viewBox units, so "transform-origin:96px 186px"
-     put the pivot somewhere off in the corner once the SVG was scaled up and
-     the wheel swung round the screen like a hammer throw. transform-box:
-     fill-box makes the element's own bounding box the coordinate system, and
-     then "center" means the middle of the wheel at any scale. */
-  function wheel(cx, cy, r) {
+  function seatBox(who, b, imgs) {
+    var inner = imgs.map(function (id, i) {
+      return '<img src="' + FACE + id + '.webp' + v() + '" alt="" draggable="false" ' +
+             'style="width:' + (100 / imgs.length) + '%;left:' +
+             (i * 100 / imgs.length) + '%">';
+    }).join("");
+    return '<div class="rh-seat" data-who="' + who + '" style="' + at(b) + '">' +
+           inner + '</div>';
+  }
+
+  /* bolts on a ring, drawn over the drawn hubcap. The illustration's own hub
+     is radially symmetric, so without these the wheel could spin all day and
+     look perfectly still. */
+  function hub(b) {
     var bolts = "", i, a;
-    for (i = 0; i < 5; i++) {
-      a = i * 72 * Math.PI / 180;
-      bolts += '<circle cx="' + (cx + Math.cos(a) * r * 0.3).toFixed(1) +
-               '" cy="' + (cy + Math.sin(a) * r * 0.3).toFixed(1) +
-               '" r="' + (r * 0.09).toFixed(1) + '" fill="#8f9aa6"/>';
+    for (i = 0; i < 6; i++) {
+      a = i * 60 * Math.PI / 180;
+      bolts += '<circle cx="' + (50 + Math.cos(a) * 26).toFixed(1) +
+               '" cy="' + (50 + Math.sin(a) * 26).toFixed(1) + '" r="5.5" fill="#6d7681"/>';
     }
-    return '<g class="rh-wheel">' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#2a2f36"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.78).toFixed(1) +
-        '" fill="none" stroke="#3f4752" stroke-width="' + (r * 0.14).toFixed(1) + '"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.5).toFixed(1) + '" fill="#e4e9ee"/>' +
-      bolts +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.14).toFixed(1) + '" fill="#8f9aa6"/>' +
-      '</g>';
+    return '<div class="rh-wheel" style="' + at(b) + '">' +
+      '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle cx="50" cy="50" r="33" fill="none" stroke="#b6bec7" stroke-width="4"/>' +
+      bolts + '</svg></div>';
   }
 
   function busScene() {
-    /* 400x280 is almost exactly an iPad's aspect, so "meet" letterboxes by a
-       few pixels at most and nothing is ever cropped away. .rh-play carries a
-       matching gradient so the letterbox, where there is one, is invisible. */
-    var s = '<svg class="rh-stage" viewBox="0 0 400 280" preserveAspectRatio="xMidYMid meet">';
-    s += '<defs><linearGradient id="rh-sky" x1="0" y1="0" x2="0" y2="1">' +
-         '<stop offset="0" stop-color="#8fd3f0"/><stop offset="1" stop-color="#dff1fa"/>' +
-         '</linearGradient></defs>';
-    s += '<rect width="400" height="280" fill="url(#rh-sky)"/>';
-    s += '<g fill="#ffffff" opacity=".85">' +
-         '<ellipse cx="78" cy="42" rx="34" ry="16"/><ellipse cx="104" cy="34" rx="24" ry="18"/>' +
-         '<ellipse cx="300" cy="30" rx="28" ry="13"/><ellipse cx="322" cy="24" rx="20" ry="14"/></g>';
+    var s = '<svg class="rh-bg" viewBox="0 0 400 280" preserveAspectRatio="none">' +
+      '<defs><linearGradient id="rh-sky" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#8fd3f0"/><stop offset="1" stop-color="#dff1fa"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="400" height="280" fill="url(#rh-sky)"/>' +
+      '<g fill="#ffffff" opacity=".82">' +
+      '<ellipse cx="74" cy="40" rx="36" ry="15"/><ellipse cx="100" cy="32" rx="24" ry="17"/>' +
+      '<ellipse cx="296" cy="30" rx="30" ry="13"/><ellipse cx="320" cy="23" rx="20" ry="14"/>' +
+      '<ellipse cx="196" cy="62" rx="26" ry="11" opacity=".7"/></g>' +
+      '<rect x="0" y="186" width="400" height="94" fill="#79c268"/>' +
+      '<rect x="0" y="200" width="400" height="46" fill="#5c646d"/></svg>';
 
-    /* scenery that slides past, drawn twice so the loop is seamless */
-    var strip = "";
-    for (var i = 0; i < 8; i++) {
+    /* scenery and lane markings slide past; drawn twice for a seamless loop */
+    var strip = "", dash = "", i;
+    for (i = 0; i < 8; i++) {
       var x = i * 50;
-      strip += '<circle cx="' + (x + 12) + '" cy="162" r="16" fill="#4fa649"/>' +
-               '<rect x="' + (x + 9) + '" y="162" width="6" height="18" fill="#8a6239"/>' +
-               '<rect x="' + (x + 30) + '" y="148" width="16" height="32" rx="2" fill="#e8d9c0"/>' +
-               '<path d="M' + (x + 27) + ' 148 l11 -9 l11 9 Z" fill="#c0705c"/>';
+      strip += '<circle cx="' + (x + 12) + '" cy="168" r="16" fill="#4fa649"/>' +
+               '<rect x="' + (x + 9) + '" y="168" width="6" height="18" fill="#8a6239"/>' +
+               '<rect x="' + (x + 30) + '" y="154" width="16" height="32" rx="2" fill="#e8d9c0"/>' +
+               '<path d="M' + (x + 27) + ' 154 l11 -9 l11 9 Z" fill="#c0705c"/>';
     }
-    s += '<g class="rh-scroll"><g>' + strip + '</g>' +
-         '<g transform="translate(400,0)">' + strip + '</g></g>';
-
-    s += '<rect x="0" y="180" width="400" height="100" fill="#79c268"/>';
-    s += '<rect x="0" y="196" width="400" height="46" fill="#5c646d"/>';
-    var dash = "";
-    for (var k = 0; k < 14; k++)
-      dash += '<rect x="' + (k * 30) + '" y="217" width="16" height="4" rx="2" fill="#f3f0e4"/>';
-    s += '<g class="rh-scroll">' + dash + '</g>';
+    for (i = 0; i < 14; i++)
+      dash += '<rect x="' + (i * 30) + '" y="221" width="16" height="4" rx="2" fill="#f3f0e4"/>';
+    s += '<svg class="rh-bg rh-bg2" viewBox="0 0 400 280" preserveAspectRatio="none">' +
+      '<g class="rh-scroll"><g>' + strip + dash + '</g>' +
+      '<g transform="translate(400,0)">' + strip + dash + '</g></g></svg>';
 
     /* ---- the bus ---- */
-    s += '<g class="rh-bus">';
-    s += wheel(84, 204, 19);
-    s += wheel(322, 204, 19);
-    s += '<rect x="20" y="92" width="360" height="104" rx="15" fill="#ffd34a"/>';
-    s += '<rect x="20" y="166" width="360" height="30" rx="10" fill="#f0a81f"/>';
-    s += '<rect x="24" y="158" width="352" height="6" rx="3" fill="#c98a13" opacity=".55"/>';
-    /* the door she will want to point at */
-    s += '<rect x="292" y="100" width="26" height="94" rx="5" fill="#ffe9a3" stroke="#c98a13" stroke-width="2.4"/>';
-    s += '<rect x="304" y="100" width="2.4" height="94" fill="#c98a13" opacity=".7"/>';
-    s += '<rect x="296" y="106" width="18" height="34" rx="3" fill="#bfe6fa"/>';
-    s += '<rect x="20" y="92" width="360" height="104" rx="15" fill="none" stroke="#c98a13" stroke-width="3"/>';
-
-    /* the dogs get the big back window */
-    s += '<g class="rh-seat" data-who="dogs">' +
-         '<clipPath id="clip-dogs"><rect x="30" y="104" width="62" height="46" rx="6"/></clipPath>' +
-         '<rect x="30" y="104" width="62" height="46" rx="6" fill="#bfe6fa"/>' +
-         '<image href="' + FACE + 'indie.webp' + v() + '" x="30" y="104" width="31" height="46" ' +
-            'preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-dogs)"/>' +
-         '<image href="' + FACE + 'harlow.webp' + v() + '" x="61" y="104" width="31" height="46" ' +
-            'preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-dogs)"/>' +
-         '<rect x="30" y="104" width="62" height="46" rx="6" fill="none" stroke="#f2ead6" stroke-width="2.6"/>' +
-         '</g>';
-
-    /* six passengers, back to front */
-    var bx = 100;
-    for (var j = BUS_SEATS.length - 1; j >= 0; j--) {
-      s += seatSvg(BUS_SEATS[j], bx, 104, 26, 46);
-      bx += 32;
-    }
-    /* Mom is driving */
-    s += seatSvg({ id: "mom" }, 326, 100, 46, 52);
-
-    /* wipers across the bottom of the windscreen */
-    s += '<g class="rh-wiper"><rect x="334" y="130" width="2.6" height="24" rx="1.3" fill="#3b4250"/></g>';
-    s += '<g class="rh-wiper"><rect x="356" y="130" width="2.6" height="24" rx="1.3" fill="#3b4250"/></g>';
-
-    /* headlight + horn flash */
-    s += '<g class="rh-horn"><circle cx="374" cy="180" r="16" fill="#fff7cc" opacity=".85"/>' +
-         '<circle cx="374" cy="180" r="26" fill="#fff7cc" opacity=".35"/></g>';
-    s += '<circle cx="374" cy="180" r="7" fill="#fff3bb" stroke="#c98a13" stroke-width="2"/>';
-
-    /* hearts float up out of the roof */
-    s += '<g class="rh-heart"><path d="M196 84 q-9 -11 -17 -3 q-7 7 1 15 l16 16 l16 -16 q8 -8 1 -15 q-8 -8 -17 3 Z" fill="#f2778f"/></g>';
-    s += '</g></svg>';
-    return s;
+    var b = '<div class="rh-bus"><img class="rh-busimg" src="songs/bus.webp' + v() +
+            '" alt="" draggable="false">';
+    /* back to front: the dogs have the rear window, Mom drives */
+    b += seatBox("dogs", BUS.windows[0], ["indie", "harlow"]);
+    for (i = 0; i < BUS_SEATS.length; i++)
+      b += seatBox(BUS_SEATS[BUS_SEATS.length - 1 - i].id, BUS.windows[i + 1],
+                   [BUS_SEATS[BUS_SEATS.length - 1 - i].id]);
+    b += seatBox("mom", BUS.screen, ["mom"]);
+    b += hub(BUS.wheels[0]) + hub(BUS.wheels[1]);
+    b += '<div class="rh-wiper" style="left:79.6%;top:30%;height:12%"></div>';
+    b += '<div class="rh-wiper" style="left:82.6%;top:30%;height:12%"></div>';
+    b += '<div class="rh-horn"></div>';
+    b += '<div class="rh-heart"><svg viewBox="0 0 40 38" aria-hidden="true">' +
+         '<path d="M20 36 L4 20 Q-3 11 6 5 Q14 0 20 9 Q26 0 34 5 Q43 11 36 20 Z" fill="#f2778f"/>' +
+         '</svg></div>';
+    b += '</div>';
+    return s + b;
   }
 
   function spiderScene() {
@@ -574,34 +568,11 @@ window.ModeRhymes = (function () {
   /* =======================================================================
      SCREENS
      ===================================================================== */
+  /* Each card is a drawn illustration of the song, cut from one generated
+     sheet into songs/cards/<id>.webp. The SVG doodles that were here before
+     looked like clip art next to the rest of the app. */
   function cardArt(id) {
-    if (id === "bus") {
-      return '<svg viewBox="0 0 120 80" aria-hidden="true">' +
-        '<rect x="6" y="16" width="108" height="42" rx="8" fill="#ffd34a" stroke="#c98a13" stroke-width="3"/>' +
-        '<g fill="#bfe6fa"><rect x="14" y="23" width="18" height="16" rx="3"/>' +
-        '<rect x="36" y="23" width="18" height="16" rx="3"/><rect x="58" y="23" width="18" height="16" rx="3"/>' +
-        '<rect x="82" y="23" width="24" height="16" rx="3"/></g>' +
-        '<circle cx="30" cy="60" r="10" fill="#2a2f36"/><circle cx="30" cy="60" r="4" fill="#cfd6de"/>' +
-        '<circle cx="92" cy="60" r="10" fill="#2a2f36"/><circle cx="92" cy="60" r="4" fill="#cfd6de"/></svg>';
-    }
-    if (id === "spider") {
-      return '<svg viewBox="0 0 120 80" aria-hidden="true">' +
-        '<path d="M60 4 V26" stroke="#2a2f36" stroke-width="2.4"/>' +
-        '<g stroke="#2a2f36" stroke-width="3.4" fill="none" stroke-linecap="round">' +
-        '<path d="M48 44 l-16 -10"/><path d="M48 50 l-18 2"/><path d="M48 56 l-15 12"/>' +
-        '<path d="M72 44 l16 -10"/><path d="M72 50 l18 2"/><path d="M72 56 l15 12"/></g>' +
-        '<ellipse cx="60" cy="52" rx="15" ry="13" fill="#4b3a2f"/>' +
-        '<circle cx="60" cy="36" r="10" fill="#5c4738"/>' +
-        '<circle cx="56" cy="34" r="2.6" fill="#fff"/><circle cx="64" cy="34" r="2.6" fill="#fff"/></svg>';
-    }
-    return '<svg viewBox="0 0 120 80" aria-hidden="true">' +
-      '<circle cx="60" cy="24" r="17" fill="#f7d9b8"/>' +
-      '<path d="M43 18 q3 -14 17 -14 q14 0 17 14 q-7 -6 -17 -6 q-10 0 -17 6 Z" fill="#8a5a3b"/>' +
-      '<circle cx="54" cy="24" r="2.4" fill="#2a2f36"/><circle cx="66" cy="24" r="2.4" fill="#2a2f36"/>' +
-      '<rect x="44" y="42" width="32" height="26" rx="9" fill="#7fc4ef"/>' +
-      '<g stroke="#f0c9a4" stroke-width="7" stroke-linecap="round"><path d="M44 48 L30 60"/>' +
-      '<path d="M76 48 L90 60"/></g>' +
-      '<ellipse cx="60" cy="40" rx="24" ry="7" fill="none" stroke="#ff5f8d" stroke-width="3.4"/></svg>';
+    return '<img src="songs/cards/' + id + '.webp' + v() + '" alt="" draggable="false">';
   }
 
   function toPicker() {
