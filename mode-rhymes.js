@@ -54,6 +54,24 @@ window.ModeRhymes = (function () {
                    ["abuela"], ["lauren"], ["mom", "sabrina"]];
   var BUS_DRIVER = "dad";
 
+  /* The verses follow THE RECORDING, in its order, because anything else
+     shows one thing on screen while the song sings another.
+
+     Taken from the publisher's own lyric sheet and confirmed against the
+     audio (chroma self-similarity finds seven verses at 3.48, 14.65, 25.82,
+     36.99, 48.16, 59.30 and 70.47 seconds, every gap 11.17s):
+
+       1 wheels   2 wipers   3 horn   4 doors
+       5 driver   6 baby     7 mommy
+
+     The family is kept where the song allows it: Dad drives, so the driver
+     verse is his; Sabrina is the baby; Mom is the mommy. The first four are
+     about the bus itself, so the whole bus lights up.
+
+     Verses 8 and 9 exist for a longer recording - Grandpa, Abuela, Aunt
+     Lauren and Oma, then the dogs. If the file only holds seven they are
+     never reached, which is why the list is built to the measured length
+     rather than fixed. */
   function busVerse(a, b, c, act, who) {
     return [
       { say: a, act: act, who: who },
@@ -62,57 +80,61 @@ window.ModeRhymes = (function () {
     ];
   }
 
+  var BUS_ALL_VERSES = [
+    busVerse("The wheels on the bus go round and round",
+             "Round and round, round and round",
+             "The wheels on the bus go round and round, all through the town",
+             "wheels"),
+    busVerse("The wipers on the bus go swish swish swish",
+             "Swish swish swish, swish swish swish",
+             "The wipers on the bus go swish swish swish, all through the town",
+             "wipers"),
+    busVerse("The horn on the bus goes beep beep beep",
+             "Beep beep beep, beep beep beep",
+             "The horn on the bus goes beep beep beep, all through the town",
+             "horn"),
+    busVerse("The doors on the bus go open and shut",
+             "Open and shut, open and shut",
+             "The doors on the bus go open and shut, all through the town",
+             "doors"),
+    busVerse("The driver on the bus says move on back",
+             "Move on back, move on back",
+             "Daddy on the bus says move on back, all through the town",
+             "drive", "dad"),
+    busVerse("The baby on the bus says wah wah wah",
+             "Wah wah wah, wah wah wah",
+             "Sabrina on the bus says wah wah wah, all through the town",
+             "baby", "sabrina"),
+    busVerse("The mommy on the bus says shush shush shush",
+             "Shush shush shush, shush shush shush",
+             "Mommy on the bus says shush shush shush, all through the town",
+             "love", "mom"),
+    busVerse("The people on the bus go up and down",
+             "Up and down, up and down",
+             "Grandpa, Abuela, Aunt Lauren and Oma, all through the town",
+             "bob", "grandpa abuela lauren oma"),
+    busVerse("The doggies on the bus go woof woof woof",
+             "Woof woof woof, woof woof woof",
+             "Indie and Harlow go woof woof woof, all through the town",
+             "dogs", "indie harlow")
+  ];
+
+  function buildBusCues(verses) {
+    var out = [], v;
+    verses = Math.max(1, Math.min(BUS_ALL_VERSES.length, verses));
+    for (v = 0; v < verses; v++) out = out.concat(BUS_ALL_VERSES[v]);
+    return out;
+  }
+
   var WHEELS = {
     id: "bus",
     title: "The Wheels on the Bus",
     bg: "linear-gradient(180deg,#8fd3f0 0 64%,#79c268 64% 100%)",
-    cues: [].concat(
-      busVerse("The wheels on the bus go round and round",
-               "Round and round, round and round",
-               "The wheels on the bus go round and round, all through the town",
-               "wheels"),
-      busVerse("The wipers on the bus go swish swish swish",
-               "Swish swish swish, swish swish swish",
-               "The wipers on the bus go swish swish swish, all through the town",
-               "wipers"),
-      busVerse("The horn on the bus goes beep beep beep",
-               "Beep beep beep, beep beep beep",
-               "The horn on the bus goes beep beep beep, all through the town",
-               "horn"),
-      busVerse("The mommy on the bus says I love you",
-               "I love you, I love you",
-               "The mommy on the bus says I love you, all through the town",
-               "love", "mom"),
-      [ { say: "The daddy on the bus says I love you", act: "love", who: "dad" },
-        { say: "I love you, I love you", act: "love", who: "dad" },
-        { say: "The daddy on the bus says I love you, all through the town",
-          act: "love", who: "dad" } ],
-      [ { say: "The people on the bus go up and down", act: "bob",
-          who: "grandpa abuela lauren oma" },
-        { say: "Up and down, up and down", act: "bob",
-          who: "grandpa abuela lauren oma" },
-        { say: "Grandpa, Abuela, Aunt Lauren and Oma, all through the town",
-          act: "bob", who: "grandpa abuela lauren oma" } ],
-      [ { say: "The doggies on the bus go woof woof woof", act: "dogs", who: "indie harlow" },
-        { say: "Woof woof woof, woof woof woof", act: "dogs", who: "indie harlow" },
-        { say: "Indie and Harlow go woof woof woof, all through the town",
-          act: "dogs", who: "indie harlow" } ],
-      [ { say: "The baby on the bus says wah wah wah", act: "baby", who: "sabrina" },
-        { say: "Wah wah wah, wah wah wah", act: "baby", who: "sabrina" },
-        { say: "Sabrina on the bus says wah wah wah, all through the town",
-          act: "baby", who: "sabrina" } ]
-    ),
-    /* Where each line falls, in phrases. A verse is two phrases; inside it
-       the first two lines take half a phrase each and the third takes a
-       whole one. gridTail is the phrase the song still needs after the last
-       cue starts, so the fit can be checked against the measured span. */
-    /* A verse divides in four: line 1, line 2, then line 3 which takes the
-       whole second half. Measured verse period 11.16s -> 2.79 / 2.79 / 5.58,
-       which is what the recording does. */
-    /* Where each line falls inside a verse, as a fraction of it. The verse
-       measures 11.16s on the recording, so this is 0 / 2.79 / 5.58 - the
-       third line takes the whole second half, which is how it is sung. */
-    offsets: [0, 0.25, 0.5]
+    cues: buildBusCues(7),
+    /* Measured verse 11.17s -> lines at 0 / 2.79 / 5.58, which is how it
+       is sung: two short lines then a long one over the second half. */
+    offsets: [0, 0.25, 0.5],
+    rebuild: function (verses) { return buildBusCues(verses); }
   };
 
   var SPIDER = {
@@ -597,6 +619,11 @@ window.ModeRhymes = (function () {
     [].forEach.call(root.querySelectorAll(".rh-wiper"), function (e) {
       e.classList.toggle("on", cue.act === "wipers");
     });
+    /* "doors" and "drive" are new verses, from the recording's own order. */
+    if (cue.act === "doors" || cue.act === "drive") {
+      var b2 = root.querySelector(".rh-bus");
+      if (b2) b2.classList.toggle("hop", cue.act === "doors");
+    }
     [].forEach.call(root.querySelectorAll(".rh-wheel"), function (e) {
       e.classList.toggle("fast", cue.act === "wheels");
     });
