@@ -626,6 +626,14 @@ window.Sound = (function () {
   function hush() { stopCurrent(); lastKey = null; }
 
   function sayThen(text, soundText, callName, sfxName, gap) {
+    /* CONFIG.speakNameOnly: say the NAME and stop. She is learning words, and
+       the noise that used to follow every tap ("Cow... Moo") turned a clean
+       label into a two-part sentence. Flip this flag back to false to restore
+       the old behaviour - nothing in config.js was deleted, so every spoken
+       noise and every recording is still there waiting. */
+    if (window.CONFIG && window.CONFIG.speakNameOnly) {
+      soundText = null; callName = null; sfxName = null;
+    }
     var key = text + "|" + (soundText || "") + "|" + (callName || "");
     var legacy = window.CONFIG && window.CONFIG.tapPolicy === "interrupt";
     if (busy()) {

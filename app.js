@@ -521,6 +521,14 @@
             " MB). A song should be a few MB.");
       return;
     }
+    /* the picker no longer filters, so check here and say something useful */
+    var looksAudio = /^audio\//.test(f.type || "") ||
+                     /\.(mp3|m4a|aac|wav|aif|aiff|caf|ogg|opus|flac)$/i.test(f.name || "");
+    if (!looksAudio) {
+      alert("That does not look like an audio file (" + (f.name || "?") +
+            "). Pick an mp3 or m4a.");
+      return;
+    }
     window.Store.setSong(saTarget, f).then(function (ok) {
       if (!ok) alert("Could not save that file on this device.");
       saTarget = null;
