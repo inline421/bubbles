@@ -199,8 +199,7 @@ window.ModeRhymes = (function () {
       'filter:drop-shadow(0 6px 10px rgba(20,40,20,.22));}',
     '.rh-seat{position:absolute;overflow:hidden;border-radius:14%/10%;',
       'transition:opacity .3s,box-shadow .3s;}',
-    '.rh-seat img{position:absolute;top:0;height:100%;width:100%;',
-      'object-fit:cover;object-position:50% 16%;}',
+    '.rh-seat img{position:absolute;object-fit:cover;object-position:center;}',
     '.rh-seat.dim{opacity:.4;}',
     '.rh-seat.bob img{animation:rh-bob .86s ease-in-out infinite;}',
     '@keyframes rh-bob{0%,100%{transform:translateY(7%)}50%{transform:translateY(-9%)}}',
@@ -275,11 +274,21 @@ window.ModeRhymes = (function () {
     return 'left:' + b.l + '%;top:' + b.t + '%;width:' + b.w + '%;height:' + b.h + '%';
   }
 
-  function seatBox(who, b, imgs) {
+  /* The face crops are cut to the window's own shape (26:46 for a passenger
+     window) and centred on each head, so the overlay needs no object-position
+     fudging - "cover" and "center" land them square in the opening. The two
+     dogs share the rear window STACKED, not side by side: half a window is
+     nearly square, which suits a dog's head, whereas half of a tall narrow
+     window is a letterbox nothing fits in. */
+  function seatBox(who, b, imgs, stack) {
     var inner = imgs.map(function (id, i) {
-      return '<img src="' + FACE + id + '.webp' + v() + '" alt="" draggable="false" ' +
-             'style="width:' + (100 / imgs.length) + '%;left:' +
-             (i * 100 / imgs.length) + '%">';
+      var pos = stack
+        ? 'width:100%;height:' + (100 / imgs.length) + '%;top:' +
+          (i * 100 / imgs.length) + '%;left:0'
+        : 'height:100%;width:' + (100 / imgs.length) + '%;top:0;left:' +
+          (i * 100 / imgs.length) + '%';
+      return '<img src="' + FACE + id + '.webp' + v() + '" alt="" ' +
+             'draggable="false" style="' + pos + '">';
     }).join("");
     return '<div class="rh-seat" data-who="' + who + '" style="' + at(b) + '">' +
            inner + '</div>';
@@ -333,7 +342,7 @@ window.ModeRhymes = (function () {
     var b = '<div class="rh-bus"><img class="rh-busimg" src="songs/bus.webp' + v() +
             '" alt="" draggable="false">';
     /* back to front: the dogs have the rear window, Mom drives */
-    b += seatBox("dogs", BUS.windows[0], ["indie", "harlow"]);
+    b += seatBox("dogs", BUS.windows[0], ["indie", "harlow"], true);
     for (i = 0; i < BUS_SEATS.length; i++)
       b += seatBox(BUS_SEATS[BUS_SEATS.length - 1 - i].id, BUS.windows[i + 1],
                    [BUS_SEATS[BUS_SEATS.length - 1 - i].id]);
