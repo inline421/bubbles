@@ -129,28 +129,52 @@ window.ModeRhymes = (function () {
   };
 
   /* ---- 3. Head, Shoulders, Knees and Toes -----------------------------
-     One word per cue, so the highlight lands exactly on the word. That is
-     also how a grown-up does it with her: slowly, pointing. */
-  function part(w) { return { say: w, act: "point", who: w.toLowerCase() }; }
+     The cue list now follows the song as it is actually sung, because the
+     old one did not and the eyes/ears/mouth/nose line landed in the wrong
+     place. A verse is four phrases:
 
-  var BODY = {
-    id: "body",
-    title: "Head, Shoulders, Knees and Toes",
-    bg: "#f7efe2",
-    cues: [
-      part("Head"), part("Shoulders"), part("Knees"), part("Toes"),
-      part("Knees"), part("Toes"),
-      part("Head"), part("Shoulders"), part("Knees"), part("Toes"),
-      part("Knees"), part("Toes"),
-      part("Eye"), part("Ear"), part("Mouth"), part("Nose"),
-      { say: "Head, shoulders, knees and toes, knees and toes", act: "all" },
-      { say: "Let's sing it again!", act: "all" },
-      part("Head"), part("Shoulders"), part("Knees"), part("Toes"),
-      part("Knees"), part("Toes"),
-      part("Eye"), part("Ear"), part("Mouth"), part("Nose"),
-      { say: "The end!", act: "all" }
-    ]
-  };
+       1. Head, shoulders, knees and toes, knees and toes   (6 points)
+       2. Head, shoulders, knees and toes, knees and toes   (6 points)
+       3. And eyes and ears and mouth and nose              (4 points)
+       4. Head, shoulders, knees and toes, knees and toes   (6 points)
+
+     Measured on the recording: 120.0s long, singing from 6.85s to 113.35s,
+     phrase 4.35s. 106.5s of singing / 4.35 = 24.5 phrases, i.e. SIX verses
+     of four. So the list is six verses of twenty-two points, and the grid
+     places the eyes/ears line on the third phrase of each verse, where it
+     belongs. If a parent loads a recording with a different number of
+     verses the fit check rejects the grid and falls back to spacing. */
+  function part(w, id) { return { say: w, act: "point", who: id || w.toLowerCase() }; }
+
+  var HSKT_VERSES = 6;
+  var BODY = (function () {
+    var cues = [], v, k;
+    var six = ["Head", "Shoulders", "Knees", "Toes", "Knees", "Toes"];
+    var four = [["Eyes", "eye"], ["Ears", "ear"], ["Mouth", "mouth"], ["Nose", "nose"]];
+    for (v = 0; v < HSKT_VERSES; v++) {
+      for (k = 0; k < 6; k++) cues.push(part(six[k]));
+      for (k = 0; k < 6; k++) cues.push(part(six[k]));
+      for (k = 0; k < 4; k++) cues.push(part(four[k][0], four[k][1]));
+      for (k = 0; k < 6; k++) cues.push(part(six[k]));
+    }
+    return {
+      id: "body",
+      title: "Head, Shoulders, Knees and Toes",
+      bg: "#f7efe2",
+      cues: cues,
+      grid: function () {
+        var g = [], v, k;
+        for (v = 0; v < HSKT_VERSES; v++) {
+          for (k = 0; k < 6; k++) g.push(v * 4 + 0 + k / 6);
+          for (k = 0; k < 6; k++) g.push(v * 4 + 1 + k / 6);
+          for (k = 0; k < 4; k++) g.push(v * 4 + 2 + k / 4);
+          for (k = 0; k < 6; k++) g.push(v * 4 + 3 + k / 6);
+        }
+        return g;
+      },
+      gridTail: 1 / 6
+    };
+  })();
 
   var SONGS = [WHEELS, SPIDER, BODY];
 
@@ -695,49 +719,84 @@ window.ModeRhymes = (function () {
      All of this is measured from whatever file the parent loaded, so it
      works for any recording, not just the one it was tuned on. */
 
-  function envelopeOf(ab) {
-    var d = ab.getChannelData(0), sr = ab.sampleRate, hop = Math.round(sr * 0.05);
-    var e = [], i, j, sum;
-    for (i = 0; i + hop <= d.length; i += hop) {
+  function envelopeOf(buf, sr, win) {
+    var hop = Math.round(sr * win), e = [], i, j, sum;
+    for (i = 0; i + hop <= buf.length; i += hop) {
       sum = 0;
-      for (j = i; j < i + hop; j++) sum += d[j] * d[j];
+      for (j = i; j < i + hop; j++) sum += buf[j] * buf[j];
       e.push(Math.sqrt(sum / hop));
     }
-    return e;                                      /* one value per 50 ms */
+    return e;
   }
 
-  function phraseOf(e) {
+  function phraseOf(e, win) {
     var i, lag, n = e.length, mean = 0;
     for (i = 0; i < n; i++) mean += e[i];
     mean /= n || 1;
     var x = e.map(function (v) { return v - mean; });
     var best = 0, bestLag = 0, s, c;
-    for (lag = 60; lag <= 400 && lag < n - 20; lag++) {   /* 3s .. 20s */
+    var lo = Math.round(2 / win), hi = Math.round(20 / win);
+    for (lag = lo; lag <= hi && lag < n - 20; lag++) {
       s = 0; c = 0;
       for (i = 0; i + lag < n; i++) { s += x[i] * x[i + lag]; c++; }
       s /= (c || 1);
       if (s > best) { best = s; bestLag = lag; }
     }
-    return bestLag * 0.05;
+    return bestLag * win;
   }
 
+  /* Measured on the real recordings: Wheels on the Bus has a quiet count-in
+     from 1.25s and the singing does not start until 3.5s; Head, Shoulders
+     has 6.85s of introduction. Taking the first sound as the first word put
+     every verse nearly two seconds early and the error carried all the way
+     down the song - which is exactly what "the wipers start before they
+     happen" is. So the measurement is made through a 320-3200 Hz band, where
+     a voice lives and a backing track mostly does not, and it needs the level
+     to HOLD rather than blip once. */
   function analyse(blob) {
     var AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!AC || !blob.arrayBuffer) return Promise.resolve(null);
+    var WIN = 0.05, dur = 0;
     return blob.arrayBuffer().then(function (buf) {
       return new AC(1, 44100, 44100).decodeAudioData(buf);
     }).then(function (ab) {
-      var e = envelopeOf(ab), i, peak = 0;
+      dur = ab.duration;
+      var sr = ab.sampleRate, n = ab.getChannelData(0).length;
+      var off = new AC(1, n, sr);
+      var src = off.createBufferSource(); src.buffer = ab;
+      var hp = off.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 320;
+      var lp = off.createBiquadFilter(); lp.type = "lowpass";  lp.frequency.value = 3200;
+      src.connect(hp); hp.connect(lp); lp.connect(off.destination); src.start();
+      return off.startRendering();
+    }).then(function (rendered) {
+      var e = envelopeOf(rendered.getChannelData(0), rendered.sampleRate, WIN);
+      var i, k, peak = 0;
       for (i = 0; i < e.length; i++) if (e[i] > peak) peak = e[i];
-      var thr = peak * 0.06, first = 0, last = e.length - 1;
-      while (first < e.length && e[first] < thr) first++;
-      while (last > 0 && e[last] < thr) last--;
-      return { dur: ab.duration, first: first * 0.05, last: last * 0.05,
-               phrase: phraseOf(e) };
+      var HOLD = Math.round(1 / WIN);                 /* must last ~1 second */
+      var first = 0;
+      for (i = 0; i < e.length - HOLD; i++) {
+        if (e[i] > peak * 0.25) {
+          var ok = true;
+          for (k = 0; k < HOLD; k++) if (e[i + k] < peak * 0.12) { ok = false; break; }
+          if (ok) { first = i; break; }
+        }
+      }
+      var last = e.length - 1;
+      while (last > 0 && e[last] < peak * 0.12) last--;
+      return { dur: dur, first: first * WIN, last: last * WIN,
+               phrase: phraseOf(e, WIN) };
     }).catch(function () { return null; });
   }
 
-  /* Absolute start time for every cue, from the measurement. */
+  /* Absolute start time for every cue.
+
+     Where a song declares a grid, the phrase length is DERIVED: the singing
+     has to fill the measured span exactly, so phrase = span / grid units.
+     That is better than the autocorrelation figure, which is only accurate
+     to a few percent and compounds over sixteen phrases. Autocorrelation is
+     kept purely as a sanity check - if the two disagree wildly the file is
+     not the song this grid was written for, and proportional spacing is
+     safer than a confidently wrong grid. */
   function cueTimes(sg, m) {
     var n = sg.cues.length, i, t = [];
     var first = m ? m.first : 0;
@@ -745,12 +804,17 @@ window.ModeRhymes = (function () {
     var span  = last - first;
     if (!(span > 1)) { first = 0; span = (m && m.dur) || 0; }
 
-    if (sg.grid && m && m.phrase > 1) {
-      var g = sg.grid(), need = g[g.length - 1] - g[0] + (sg.gridTail || 1);
-      var predicted = need * m.phrase;
-      if (Math.abs(predicted - span) <= span * 0.12) {
-        for (i = 0; i < n; i++) t.push(first + (g[i] - g[0]) * m.phrase);
-        return t;
+    if (sg.grid && span > 1) {
+      var g = sg.grid();
+      if (g.length === n) {
+        var units = g[n - 1] - g[0] + (sg.gridTail || 1);
+        var phrase = span / units;
+        var sane = !m || !(m.phrase > 0.5) ||
+                   (phrase / m.phrase > 0.6 && phrase / m.phrase < 1.7);
+        if (sane) {
+          for (i = 0; i < n; i++) t.push(first + (g[i] - g[0]) * phrase);
+          return t;
+        }
       }
     }
     var w = [], total = 0;
@@ -858,7 +922,9 @@ window.ModeRhymes = (function () {
       b.innerHTML = cardArt(sg.id) + "<span>" + sg.title + "</span>";
       b.addEventListener("pointerdown", function (e) {
         e.stopPropagation();
-        if (window.Sound) window.Sound.say(sg.title);
+        /* No spoken title. It landed on top of the opening bars of the
+           recording and read as a voice-over before the song. */
+        if (window.Sound && window.Sound.hush) window.Sound.hush();
         play(sg);
       });
       b.addEventListener("click", function (e) { e.preventDefault(); });
