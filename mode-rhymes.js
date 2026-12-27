@@ -32,6 +32,7 @@ window.ModeRhymes = (function () {
 
   var FACE = "songs/faces/";
   var host, stage, styleEl, wrap, screen = null, timer = null, poll = null;
+  var MEASURE = {}, TIMES = {};
   var song = null, cueIx = 0, audio = null;
   var TRACK = {}, URLS = [], tick = null;
 
@@ -100,7 +101,17 @@ window.ModeRhymes = (function () {
         { say: "Wah wah wah, wah wah wah", act: "baby", who: "sabrina" },
         { say: "Sabrina on the bus says wah wah wah, all through the town",
           act: "baby", who: "sabrina" } ]
-    )
+    ),
+    /* Where each line falls, in phrases. A verse is two phrases; inside it
+       the first two lines take half a phrase each and the third takes a
+       whole one. gridTail is the phrase the song still needs after the last
+       cue starts, so the fit can be checked against the measured span. */
+    grid: function () {
+      var g = [], v, k, off = [0, 0.5, 1];
+      for (v = 0; v < 8; v++) for (k = 0; k < 3; k++) g.push(v * 2 + off[k]);
+      return g;
+    },
+    gridTail: 1
   };
 
   var SPIDER = {
@@ -112,7 +123,9 @@ window.ModeRhymes = (function () {
       { say: "Down came the rain and washed the spider out",      act: "rain" },
       { say: "Out came the sun and dried up all the rain",        act: "sun" },
       { say: "And the itsy bitsy spider climbed up the spout again", act: "climb" }
-    ]
+    ],
+    grid: function () { return [0, 1, 2, 3]; },
+    gridTail: 1
   };
 
   /* ---- 3. Head, Shoulders, Knees and Toes -----------------------------
@@ -250,6 +263,22 @@ window.ModeRhymes = (function () {
     /* ---- body ---- */
     '.rh-part{opacity:0;transition:opacity .18s;}',
     '.rh-part.on{opacity:1;animation:rh-ring .72s ease-out infinite;}',
+    /* the Head/Shoulders screen: her own picture with rings laid over it */
+    '.rh-body{position:absolute;inset:0;display:flex;align-items:center;',
+    '  justify-content:center;background:#f7efe2;}',
+    '.rh-figure{position:relative;height:94%;aspect-ratio:var(--char-ar,583/1195);}',
+    '.rh-char{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}',
+    '.rh-body .rh-part{position:absolute;transform:translate(-50%,-50%);',
+    '  border:6px solid #ff5f8d;border-radius:50%;box-sizing:border-box;',
+    '  box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 14px rgba(255,95,141,.45);}',
+    /* The shared rh-ring keyframes animate `transform`, which would wipe out
+       the translate that centres these rings on the part - they ended up
+       down and to the right of the knee. This one keeps the centring. */
+    '.rh-body .rh-part.on{animation:rh-ring-b .9s ease-in-out infinite;}',
+    '@keyframes rh-ring-b{',
+    '  0%{transform:translate(-50%,-50%) scale(.9);opacity:1}',
+    '  50%{transform:translate(-50%,-50%) scale(1.08);opacity:.85}',
+    '  100%{transform:translate(-50%,-50%) scale(.9);opacity:1}}',
     '@keyframes rh-ring{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.35);opacity:0}}',
 
     '@media (prefers-reduced-motion:reduce){.rh-wrap *{animation:none!important}}'
@@ -409,50 +438,115 @@ window.ModeRhymes = (function () {
     return s;
   }
 
-  /* a plain front-facing child, drawn so each named part has a ring of its own */
-  function bodyScene() {
-    var s = '<svg class="rh-stage" viewBox="0 0 400 280" preserveAspectRatio="xMidYMid meet">';
-    s += '<rect width="400" height="280" fill="#f7efe2"/>';
-    s += '<g transform="translate(0,20)">';
-    s += '<ellipse cx="200" cy="228" rx="74" ry="9" fill="#e0d2bd"/>';
-    /* legs, arms, body */
-    s += '<g stroke="#f0c9a4" stroke-width="15" stroke-linecap="round" fill="none">' +
-         '<path d="M186 160 V200"/><path d="M214 160 V200"/>' +
-         '<path d="M166 108 L140 142"/><path d="M234 108 L260 142"/></g>';
-    s += '<rect x="166" y="96" width="68" height="70" rx="20" fill="#7fc4ef"/>';
-    /* feet */
-    s += '<ellipse cx="183" cy="205" rx="15" ry="9" fill="#e86ba4"/>';
-    s += '<ellipse cx="217" cy="205" rx="15" ry="9" fill="#e86ba4"/>';
-    /* hands */
-    s += '<circle cx="136" cy="147" r="9" fill="#f0c9a4"/><circle cx="264" cy="147" r="9" fill="#f0c9a4"/>';
-    /* head */
-    s += '<circle cx="200" cy="64" r="38" fill="#f7d9b8"/>';
-    s += '<path d="M163 56 q6 -32 37 -32 q31 0 37 32 q-14 -14 -37 -14 q-23 0 -37 14 Z" fill="#8a5a3b"/>';
-    s += '<ellipse cx="161" cy="68" rx="7" ry="10" fill="#f0c9a4"/>';
-    s += '<ellipse cx="239" cy="68" rx="7" ry="10" fill="#f0c9a4"/>';
-    s += '<circle cx="187" cy="62" r="4.6" fill="#2a2f36"/><circle cx="213" cy="62" r="4.6" fill="#2a2f36"/>';
-    s += '<ellipse cx="200" cy="74" rx="4" ry="3" fill="#e0a88a"/>';
-    s += '<path d="M189 84 q11 10 22 0" stroke="#c0705c" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+  /* The figure is the one she already knows from the Me tile - the parent's
+     imported photo of her if there is one, otherwise the bundled illustration.
+     Drawing a second, different child here was confusing and looked cheap.
 
-    /* highlight rings, one per sung word */
-    function ring(who, cx, cy, rx, ry) {
-      return '<ellipse class="rh-part" data-part="' + who + '" cx="' + cx + '" cy="' + cy +
-             '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="#ff5f8d" stroke-width="6" ' +
-             'style="transform-box:fill-box;transform-origin:center"/>';
+     The ring positions are percentages of the picture, measured on the real
+     artwork and checked by eye. CONFIG.bodyParts has no shoulders, knees or
+     toes (the Me tile never needed them), so when a parent HAS calibrated
+     their own photo those three are derived from the parts they did place:
+     shoulders just above the arms, knees between leg and foot, toes at the
+     foot. That is approximate, and it is still far better than drawing a
+     stranger. */
+  var BODY_RINGS = {
+    head:      { x: 50,   y: 19.5, w: 60, h: 33 },
+    shoulders: { x: 50,   y: 42,   w: 80, h: 12 },
+    knees:     { x: 50,   y: 76,   w: 56, h: 10 },
+    toes:      { x: 50,   y: 95.5, w: 84, h: 8  },
+    eye:       { x: 55.7, y: 25.1, w: 32, h: 9  },
+    ear:       { x: 29.5, y: 27.5, w: 13, h: 8  },
+    nose:      { x: 56,   y: 28.2, w: 9,  h: 5.5 },
+    mouth:     { x: 56.5, y: 32.5, w: 13, h: 6  }
+  };
+
+  function ringsFromCalibration(cal) {
+    if (!cal) return BODY_RINGS;
+    function pt(id) { return cal[id]; }
+    var r = {}, k;
+    for (k in BODY_RINGS) r[k] = BODY_RINGS[k];
+    var el = pt("eye-l"), er = pt("eye-r"), ea = pt("ear"),
+        no = pt("nose"), mo = pt("mouth"), ha = pt("hair"),
+        al = pt("arm-l"), ar = pt("arm-r"),
+        ll = pt("leg-l"), lr = pt("leg-r"),
+        fl = pt("foot-l"), fr = pt("foot-r");
+    if (el && er) r.eye = { x:(el.x+er.x)/2, y:(el.y+er.y)/2,
+                            w: Math.abs(er.x-el.x)+16, h: 9 };
+    if (ea)       r.ear   = { x:ea.x, y:ea.y, w:13, h:8 };
+    if (no)       r.nose  = { x:no.x, y:no.y, w:9,  h:5.5 };
+    if (mo)       r.mouth = { x:mo.x, y:mo.y, w:13, h:6 };
+    if (ha && mo) r.head  = { x:(ha.x+mo.x)/2, y:(ha.y+mo.y)/2,
+                              w:60, h:Math.max(22,(mo.y-ha.y)*2.4) };
+    if (al && ar) r.shoulders = { x:(al.x+ar.x)/2, y:Math.max(0,(al.y+ar.y)/2-6),
+                                  w:Math.abs(ar.x-al.x)+10, h:12 };
+    if (ll && lr && fl && fr) {
+      r.knees = { x:(ll.x+lr.x)/2, y:((ll.y+lr.y)/2 + (fl.y+fr.y)/2)/2,
+                  w:Math.abs(lr.x-ll.x)+22, h:10 };
+      r.toes  = { x:(fl.x+fr.x)/2, y:Math.min(99,(fl.y+fr.y)/2+2.5),
+                  w:Math.abs(fr.x-fl.x)+26, h:8 };
     }
-    s += ring("head", 200, 62, 44, 44);
-    s += ring("shoulders", 200, 104, 48, 16);
-    s += ring("knees", 200, 178, 34, 16);
-    s += ring("toes", 200, 205, 42, 14);
-    s += ring("eye", 200, 62, 34, 14);
-    s += ring("ear", 200, 68, 50, 16);
-    s += ring("mouth", 200, 84, 20, 10);
-    s += ring("nose", 200, 74, 13, 9);
-    s += '</g></svg>';
-    return s;
+    return r;
+  }
+
+  function bodyScene() {
+    /* Built as HTML, not SVG, because the picture is a photo or a bitmap and
+       the rings have to sit on top of it in its own coordinates. */
+    return '<div class="rh-body"><div class="rh-figure">' +
+           '<img class="rh-char" alt="" draggable="false">' +
+           '</div></div>';
+  }
+
+  /* Fills in the picture and lays the rings over it. Async, because the
+     parent's photo lives in IndexedDB. */
+  function fillBodyScene(root) {
+    var fig = root.querySelector(".rh-figure");
+    var img = root.querySelector(".rh-char");
+    if (!fig || !img) return;
+
+    function layout(rings) {
+      var html = "", k;
+      for (k in rings) {
+        var r = rings[k];
+        html += '<i class="rh-part" data-part="' + k + '" style="' +
+                'left:' + r.x + '%;top:' + r.y + '%;' +
+                'width:' + r.w + '%;height:' + r.h + '%"></i>';
+      }
+      fig.insertAdjacentHTML("beforeend", html);
+    }
+    function sized() {
+      if (img.naturalWidth && img.naturalHeight)
+        fig.style.setProperty("--char-ar", img.naturalWidth + " / " + img.naturalHeight);
+    }
+    img.addEventListener("load", sized);
+
+    var C = window.CONFIG || {};
+    if (window.Store && window.Store.getCharacter) {
+      window.Store.getCharacter().then(function (rec) {
+        if (rec && rec.blob) {
+          try {
+            var u = URL.createObjectURL(rec.blob);
+            URLS.push(u);
+            img.src = u;
+            layout(ringsFromCalibration(window.Store.getCalibration && window.Store.getCalibration()));
+            return;
+          } catch (e) {}
+        }
+        img.src = (C.characterSrc || "character.webp") + (C.assetVersion || "");
+        layout(BODY_RINGS);
+      }).catch(function () {
+        img.src = (C.characterSrc || "character.webp") + (C.assetVersion || "");
+        layout(BODY_RINGS);
+      });
+    } else {
+      img.src = (C.characterSrc || "character.webp") + (C.assetVersion || "");
+      layout(BODY_RINGS);
+    }
+    if (img.complete && img.naturalWidth) sized();
   }
 
   var SCENE = { bus: busScene, spider: spiderScene, body: bodyScene };
+  /* Screens that need work doing after their markup is in the document. */
+  var AFTER = { body: fillBodyScene };
 
   /* =======================================================================
      WHAT EACH LINE DOES TO THE PICTURE
@@ -576,6 +670,96 @@ window.ModeRhymes = (function () {
     }
   }
 
+  /* ---- fitting the words to a real recording ---------------------------
+     The first version divided the file evenly across the cues. That is wrong
+     in two ways, and both were audible.
+
+     One: a recording starts with an instrumental intro and ends with an
+     outro. Dividing the WHOLE file puts every line late.
+
+     Two: the lines inside a verse are not the same length. Measured on the
+     Wheels on the Bus recording: the file is 91.1s, the singing runs from
+     1.6s to 87.5s, and the musical phrase is 5.55s (found by autocorrelating
+     the loudness envelope - the peak is unambiguous). A verse is two
+     phrases, 11.1s, and it divides 2.8 / 2.8 / 5.5, because the third line
+     ("...all through the town") is twice the length of the first two.
+     Splitting it into equal thirds fired line three about a second early,
+     every verse, which is exactly the drift that was reported.
+
+     So: decode the file once, find where the singing actually starts and
+     stops, and lay the cues out across THAT span, weighted by how long each
+     line takes to say. Where a song also declares a phrase grid, and the
+     measured phrase agrees with the span to within 12%, the grid wins,
+     because it is musically exact rather than proportional.
+
+     All of this is measured from whatever file the parent loaded, so it
+     works for any recording, not just the one it was tuned on. */
+
+  function envelopeOf(ab) {
+    var d = ab.getChannelData(0), sr = ab.sampleRate, hop = Math.round(sr * 0.05);
+    var e = [], i, j, sum;
+    for (i = 0; i + hop <= d.length; i += hop) {
+      sum = 0;
+      for (j = i; j < i + hop; j++) sum += d[j] * d[j];
+      e.push(Math.sqrt(sum / hop));
+    }
+    return e;                                      /* one value per 50 ms */
+  }
+
+  function phraseOf(e) {
+    var i, lag, n = e.length, mean = 0;
+    for (i = 0; i < n; i++) mean += e[i];
+    mean /= n || 1;
+    var x = e.map(function (v) { return v - mean; });
+    var best = 0, bestLag = 0, s, c;
+    for (lag = 60; lag <= 400 && lag < n - 20; lag++) {   /* 3s .. 20s */
+      s = 0; c = 0;
+      for (i = 0; i + lag < n; i++) { s += x[i] * x[i + lag]; c++; }
+      s /= (c || 1);
+      if (s > best) { best = s; bestLag = lag; }
+    }
+    return bestLag * 0.05;
+  }
+
+  function analyse(blob) {
+    var AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!AC || !blob.arrayBuffer) return Promise.resolve(null);
+    return blob.arrayBuffer().then(function (buf) {
+      return new AC(1, 44100, 44100).decodeAudioData(buf);
+    }).then(function (ab) {
+      var e = envelopeOf(ab), i, peak = 0;
+      for (i = 0; i < e.length; i++) if (e[i] > peak) peak = e[i];
+      var thr = peak * 0.06, first = 0, last = e.length - 1;
+      while (first < e.length && e[first] < thr) first++;
+      while (last > 0 && e[last] < thr) last--;
+      return { dur: ab.duration, first: first * 0.05, last: last * 0.05,
+               phrase: phraseOf(e) };
+    }).catch(function () { return null; });
+  }
+
+  /* Absolute start time for every cue, from the measurement. */
+  function cueTimes(sg, m) {
+    var n = sg.cues.length, i, t = [];
+    var first = m ? m.first : 0;
+    var last  = m ? m.last  : 0;
+    var span  = last - first;
+    if (!(span > 1)) { first = 0; span = (m && m.dur) || 0; }
+
+    if (sg.grid && m && m.phrase > 1) {
+      var g = sg.grid(), need = g[g.length - 1] - g[0] + (sg.gridTail || 1);
+      var predicted = need * m.phrase;
+      if (Math.abs(predicted - span) <= span * 0.12) {
+        for (i = 0; i < n; i++) t.push(first + (g[i] - g[0]) * m.phrase);
+        return t;
+      }
+    }
+    var w = [], total = 0;
+    for (i = 0; i < n; i++) { w.push(Math.max(6, sg.cues[i].say.length)); total += w[i]; }
+    var acc = 0;
+    for (i = 0; i < n; i++) { t.push(first + span * acc / total); acc += w[i]; }
+    return t;
+  }
+
   function loadTracks() {
     if (!window.Store || !window.Store.getSong) return;
     SONGS.forEach(function (sg) {
@@ -588,14 +772,15 @@ window.ModeRhymes = (function () {
           el.preload = "auto";
           TRACK[sg.id] = el;
         } catch (e) {}
+        analyse(blob).then(function (m) {
+          MEASURE[sg.id] = m;
+          TIMES[sg.id] = cueTimes(sg, m);
+        });
       });
     });
   }
 
-  /* With a real recording there is one continuous file and no cue list to
-     follow, so the picture is spread evenly across the verses. These rhymes
-     repeat a verse of near-identical length, so even division lands close;
-     a tap nudges it along if it drifts. */
+  /* The picture follows the measured cue times, not an even split. */
   function startTrack(sg, el) {
     var n = sg.cues.length;
     audio = el;
@@ -607,14 +792,20 @@ window.ModeRhymes = (function () {
     tick = setInterval(function () {
       var d = el.duration;
       if (!d || !isFinite(d) || d <= 0) return;
-      var i = Math.min(n - 1, Math.floor(el.currentTime / d * n));
+      var t = el.currentTime, times = TIMES[sg.id], i;
+      if (times && times.length === n) {
+        i = 0;
+        while (i + 1 < n && times[i + 1] <= t) i++;
+      } else {
+        i = Math.min(n - 1, Math.floor(t / d * n));   /* nothing measured yet */
+      }
       if (i !== last) {
         last = i; cueIx = i;
         var cue = sg.cues[i];
         (APPLY[sg.id] || function () {})(screen, cue);
         showLine(cue.say);
       }
-    }, 120);
+    }, 100);
     el.onended = function () { toPicker(); };
   }
 
@@ -627,7 +818,11 @@ window.ModeRhymes = (function () {
       var d = audio.duration;
       if (d && isFinite(d)) {
         if (next >= song.cues.length) { toPicker(); return; }
-        try { audio.currentTime = next / song.cues.length * d; } catch (e) {}
+        var times = TIMES[song.id];
+        var to = (times && times[next] != null)
+                 ? times[next]
+                 : next / song.cues.length * d;
+        try { audio.currentTime = Math.max(0, Math.min(d - 0.2, to)); } catch (e) {}
       }
       return;
     }
@@ -693,6 +888,7 @@ window.ModeRhymes = (function () {
     screen.appendChild(back);
     screen.addEventListener("pointerdown", skip);
     wrap.appendChild(screen);
+    if (AFTER[sg.id]) AFTER[sg.id](screen);
 
     var el = TRACK[sg.id];
     if (el) {

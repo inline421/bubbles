@@ -78,14 +78,23 @@ window.ModeScene = (function () {
         '<path d="M56 27 q12 -4 24 0" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".45" stroke-linecap="round"/></svg>';
     },
     fence: function () {
-      var p = '';
-      for (var i = 0; i < 9; i++) {
-        var x = 3 + i * 11.6;
-        p += '<path d="M' + x + ' 46 V10 l3 -5 l3 5 V46 Z" fill="#e8e2d4" stroke="#bfb49d" stroke-width="1"/>';
+      /* Nine pickets laid out so the LAST one ends inside the box. The old
+         spacing put picket 9 at x=95.8 with a width of 6, i.e. 1.8 units
+         past the right edge, so it was cut in half on screen. The rails now
+         stop at the outer pickets too, instead of running off both ends. */
+      var p = "", i, x, W = 6, X0 = 3, GAP = 11.0;
+      for (i = 0; i < 9; i++) {
+        x = X0 + i * GAP;
+        p += '<path d="M' + x + ' 46 V11 l' + (W / 2) + ' -5 l' + (W / 2) +
+             ' 5 V46 Z" fill="#efe9dc" stroke="#bfb49d" stroke-width="1"/>';
       }
-      return '<svg viewBox="0 0 100 50" aria-hidden="true">' + p +
-        '<rect x="0" y="17" width="100" height="5" fill="#e8e2d4" stroke="#bfb49d" stroke-width="1"/>' +
-        '<rect x="0" y="31" width="100" height="5" fill="#e8e2d4" stroke="#bfb49d" stroke-width="1"/></svg>';
+      var L = X0, R = X0 + 8 * GAP + W;             /* outer edges of the pickets */
+      return '<svg viewBox="0 0 100 50" aria-hidden="true">' +
+        '<rect x="' + L + '" y="18" width="' + (R - L) + '" height="5" rx="1" fill="#e8e2d4" stroke="#bfb49d" stroke-width="1"/>' +
+        '<rect x="' + L + '" y="32" width="' + (R - L) + '" height="5" rx="1" fill="#e8e2d4" stroke="#bfb49d" stroke-width="1"/>' +
+        p +
+        '<rect x="' + L + '" y="18" width="' + (R - L) + '" height="5" rx="1" fill="#e8e2d4" opacity=".55"/>' +
+        '<rect x="' + L + '" y="32" width="' + (R - L) + '" height="5" rx="1" fill="#e8e2d4" opacity=".55"/></svg>';
     },
     seaweed: function () {
       return '<svg viewBox="0 0 100 150" aria-hidden="true"><g fill="none" stroke="#2f8f6a" stroke-linecap="round">' +
@@ -157,11 +166,14 @@ window.ModeScene = (function () {
         '<rect x="0" y="99" width="100" height="10" rx="3" fill="#ded5c0"/></svg>';
     },
     shelf: function () {
-      return '<svg viewBox="0 0 100 22" aria-hidden="true">' +
-        '<rect x="0" y="3" width="100" height="8" rx="3" fill="#a8763f"/>' +
-        '<rect x="0" y="3" width="100" height="3" rx="1.5" fill="#c99257"/>' +
-        '<rect x="12" y="11" width="7" height="10" rx="2" fill="#8a6239"/>' +
-        '<rect x="81" y="11" width="7" height="10" rx="2" fill="#8a6239"/></svg>';
+      return '<svg viewBox="0 0 100 24" aria-hidden="true">' +
+        '<g fill="#8a6239">' +
+        '<path d="M13 11 h7 v12 l-7 -4 Z"/><path d="M80 11 h7 v12 l-7 -4 Z"/></g>' +
+        '<rect x="0" y="2" width="100" height="9" rx="3.5" fill="#b07f4e"/>' +
+        '<rect x="0" y="2" width="100" height="3.4" rx="1.7" fill="#cf9a5f"/>' +
+        '<g stroke="#9a6c42" stroke-width=".7" opacity=".55">' +
+        '<path d="M14 6.5 h22"/><path d="M48 7.4 h30"/></g>' +
+        '<rect x="0" y="10" width="100" height="1.6" fill="#7d5730" opacity=".5"/></svg>';
     },
     rug: function () {
       return '<svg viewBox="0 0 100 44" aria-hidden="true">' +
@@ -197,13 +209,35 @@ window.ModeScene = (function () {
         g + '</svg>';
     },
     tub: function () {
-      return '<svg viewBox="0 0 100 50" aria-hidden="true">' +
-        '<path d="M93 3 q6 0 6 7 v4" stroke="#aebcc6" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
-        '<path d="M4 10 h92 q3 0 3 4 v18 q0 14 -14 14 H15 Q1 46 1 32 V14 q0 -4 3 -4 Z" fill="#f4f8fa"/>' +
-        '<path d="M7 13 h86 v7 q0 4 -4 4 H11 q-4 0 -4 -4 Z" fill="#8fd0ea"/>' +
-        '<path d="M4 10 h92 q3 0 3 4 v18 q0 14 -14 14 H15 Q1 46 1 32 V14 q0 -4 3 -4 Z" fill="none" stroke="#c0d0d9" stroke-width="2.4"/>' +
-        '<g fill="#c6d2da"><rect x="13" y="45" width="7" height="5" rx="2"/>' +
-        '<rect x="80" y="45" width="7" height="5" rx="2"/></g></svg>';
+      /* A roll-top tub on feet. The old one was a rounded rectangle with a
+         flat blue band in it, which is what read as cheap. */
+      return '<svg viewBox="0 0 100 56" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="tubG" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1f6f9"/>' +
+            '<stop offset="1" stop-color="#dae6ec"/></linearGradient>' +
+          '<linearGradient id="waterG" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#a9e0f3"/><stop offset="1" stop-color="#6ab8dc"/></linearGradient>' +
+        '</defs>' +
+        /* tap */
+        '<path d="M92 2 q7 0 7 8 v5" stroke="#c7b27a" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="92" cy="2.5" r="2.6" fill="#d8c48d"/>' +
+        /* feet */
+        '<g fill="#cfd9e0"><path d="M14 44 q-5 1 -5 6 h12 q0 -5 -5 -6 Z"/>' +
+        '<path d="M82 44 q5 1 5 6 H75 q0 -5 5 -6 Z"/></g>' +
+        /* body */
+        '<path d="M6 14 q0 -3 4 -3 h80 q4 0 4 3 v16 q0 16 -17 16 H23 Q6 46 6 30 Z" fill="url(#tubG)"/>' +
+        /* water with a wavy top */
+        '<path d="M11 21 q10 3 19 0 t19 0 t19 0 t17 0 v8 q0 12 -13 12 H24 Q11 41 11 29 Z" fill="url(#waterG)"/>' +
+        /* foam */
+        '<g fill="#ffffff" opacity=".85">' +
+        '<circle cx="24" cy="21" r="4.2"/><circle cx="33" cy="19" r="3.2"/>' +
+        '<circle cx="63" cy="20" r="3.6"/><circle cx="71" cy="21.5" r="2.6"/></g>' +
+        /* rolled rim, drawn last so it sits over the water */
+        '<path d="M4 11 h92 q4 0 4 4 t-4 4 H4 q-4 0 -4 -4 t4 -4 Z" fill="#ffffff"/>' +
+        '<path d="M4 11 h92 q4 0 4 4 t-4 4 H4 q-4 0 -4 -4 t4 -4 Z" fill="none" stroke="#c6d4dc" stroke-width="1.4"/>' +
+        '<path d="M10 30 q0 10 11 10" stroke="#ffffff" stroke-width="2.6" fill="none" opacity=".75" stroke-linecap="round"/>' +
+        '</svg>';
     },
     mat: function () {
       return '<svg viewBox="0 0 100 34" aria-hidden="true">' +
@@ -232,6 +266,72 @@ window.ModeScene = (function () {
         '<path d="M34 26 q-3 -13 1 -19"/><path d="M46 26 q4 -10 0 -16"/>' +
         '<path d="M60 26 q-3 -12 2 -18"/><path d="M74 26 q3 -11 -1 -17"/>' +
         '<path d="M88 26 q-2 -13 2 -18"/></g></svg>';
+    },
+    /* ---- added 3.50.0 --------------------------------------------------
+       A vanity for the bathroom so the soap and the toothbrush have somewhere
+       to live, a crib and a nightstand for the bedroom. */
+    vanity: function () {
+      return '<svg viewBox="0 0 100 150" aria-hidden="true">' +
+        /* mirror */
+        '<rect x="18" y="1" width="64" height="58" rx="28" fill="#cfe0e9"/>' +
+        '<rect x="21" y="4" width="58" height="52" rx="25" fill="#eaf3f7"/>' +
+        '<path d="M30 46 q2 -26 26 -34 q-14 14 -16 34 Z" fill="#ffffff" opacity=".9"/>' +
+        '<path d="M58 50 q3 -16 16 -22 q-8 10 -9 22 Z" fill="#ffffff" opacity=".55"/>' +
+        '<rect x="18" y="1" width="64" height="58" rx="28" fill="none" stroke="#b7c7d2" stroke-width="3.4"/>' +
+        /* splashback and counter */
+        '<rect x="6" y="60" width="88" height="7" rx="2.5" fill="#eef3f6"/>' +
+        '<rect x="2" y="66" width="96" height="10" rx="4" fill="#f6f9fb"/>' +
+        '<rect x="2" y="66" width="96" height="3.4" rx="1.7" fill="#ffffff"/>' +
+        /* basin */
+        '<path d="M28 68 h44 q4 0 3 5 l-3 11 q-1 4 -5 4 H33 q-4 0 -5 -4 l-3 -11 q-1 -5 3 -5 Z" fill="#e3edf3"/>' +
+        '<ellipse cx="50" cy="71" rx="21" ry="4.4" fill="#cfdde6"/>' +
+        /* tap */
+        '<path d="M48 67 V57 q0 -3 3 -3 h7 q3 0 3 3 v4" stroke="#c9b47c" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="43" y="64" width="11" height="4" rx="2" fill="#d8c48d"/>' +
+        /* cabinet */
+        '<rect x="10" y="76" width="80" height="64" rx="4" fill="#b9825a"/>' +
+        '<rect x="15" y="81" width="33" height="54" rx="3" fill="#d2a075"/>' +
+        '<rect x="52" y="81" width="33" height="54" rx="3" fill="#d2a075"/>' +
+        '<circle cx="44" cy="108" r="2.6" fill="#7d5730"/>' +
+        '<circle cx="56" cy="108" r="2.6" fill="#7d5730"/>' +
+        '<rect x="10" y="140" width="80" height="6" rx="2" fill="#9c6a47"/></svg>';
+    },
+    crib: function () {
+      var bars = "", i;
+      for (i = 0; i < 11; i++)
+        bars += '<rect x="' + (10 + i * 7.6) + '" y="26" width="3.4" height="40" rx="1.7" fill="#d9bfa4"/>';
+      return '<svg viewBox="0 0 100 92" aria-hidden="true">' +
+        /* back panel, seen between the bars */
+        '<rect x="8" y="26" width="84" height="40" fill="#f0e2d2" opacity=".55"/>' +
+        /* mattress and blanket, behind the near rail */
+        '<rect x="10" y="52" width="80" height="16" rx="4" fill="#fdf7ee"/>' +
+        '<path d="M10 58 h80 v6 q0 4 -4 4 H14 q-4 0 -4 -4 Z" fill="#a8c6d8"/>' +
+        '<path d="M14 58 q10 4 20 0 t20 0 t20 0" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".7"/>' +
+        bars +
+        /* rails */
+        '<rect x="6" y="22" width="88" height="6" rx="3" fill="#c49b74"/>' +
+        '<rect x="6" y="22" width="88" height="2.4" rx="1.2" fill="#dcb790"/>' +
+        '<rect x="6" y="64" width="88" height="6" rx="3" fill="#c49b74"/>' +
+        /* end posts */
+        '<rect x="4" y="16" width="8" height="64" rx="4" fill="#b98a63"/>' +
+        '<rect x="88" y="16" width="8" height="64" rx="4" fill="#b98a63"/>' +
+        '<circle cx="8" cy="16" r="4.6" fill="#c49b74"/>' +
+        '<circle cx="92" cy="16" r="4.6" fill="#c49b74"/>' +
+        /* feet */
+        '<rect x="9" y="80" width="7" height="10" rx="2.5" fill="#a87c57"/>' +
+        '<rect x="84" y="80" width="7" height="10" rx="2.5" fill="#a87c57"/></svg>';
+    },
+    nightstand: function () {
+      return '<svg viewBox="0 0 100 86" aria-hidden="true">' +
+        '<rect x="4" y="2" width="92" height="9" rx="3.5" fill="#c49b74"/>' +
+        '<rect x="4" y="2" width="92" height="3.2" rx="1.6" fill="#dcb790"/>' +
+        '<rect x="9" y="11" width="82" height="62" rx="4" fill="#b9825a"/>' +
+        '<rect x="15" y="17" width="70" height="22" rx="3" fill="#d2a075"/>' +
+        '<rect x="15" y="44" width="70" height="22" rx="3" fill="#d2a075"/>' +
+        '<rect x="40" y="26" width="20" height="3.4" rx="1.7" fill="#7d5730"/>' +
+        '<rect x="40" y="53" width="20" height="3.4" rx="1.7" fill="#7d5730"/>' +
+        '<rect x="12" y="73" width="8" height="12" rx="2.5" fill="#a87c57"/>' +
+        '<rect x="80" y="73" width="8" height="12" rx="2.5" fill="#a87c57"/></svg>';
     },
     sun: function () {
       return '<svg viewBox="0 0 100 100" aria-hidden="true">' +

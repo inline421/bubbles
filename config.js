@@ -206,7 +206,7 @@ window.CONFIG = {
   characterSrc: "character.webp",
   /* appended to the bundled image URL for the same reason every script URL
      carries one: a fresh index.html must never pair with a stale cached asset */
-  assetVersion: "?v=3.49.0",
+  assetVersion: "?v=3.50.0",
   characterAspect: 896/1195,
 
 
@@ -356,7 +356,7 @@ window.CONFIG = {
         { n:"Bicycle",   f:"bike",      x:50, y:88, s:16, sound:"Ring ring", sfx:"bicycle", call:"ding" }
       ]},
 
-    /* ---- four rooms and a garden (added 3.49.0) -------------------------
+    /* ---- four rooms and a garden (added 3.50.0) -------------------------
        Farm / Ocean / Jungle / Town are all places she is taken to. These
        four are the places she already is: the words come from her own day,
        which is where a 15-month-old's vocabulary actually comes from. The
@@ -367,15 +367,15 @@ window.CONFIG = {
       sky:["#9ad9f5","#e4f4fb"], ground:"#74c25f", ground2:"#54a046", groundTop:56,
       decor:[
         { k:"cloud",   x:24, y:12, s:18, o:.9 }, { k:"cloud", x:70, y:9, s:14, o:.72 },
-        { k:"tree",    x:86, y:39, s:21, z:1 },
+        { k:"tree",    x:82, y:36, s:27, z:1 },
         { k:"bush",    x:10, y:58, s:14, z:2 },
-        { k:"fence",   x:44, y:54, s:46, z:1, o:.9 },
+        { k:"fence",   x:40, y:55, s:52, z:1, o:.95 },
         { k:"flowers", x:68, y:74, s:26, z:2 },
         { k:"grass",   x:20, y:82, s:22, z:2, o:.9 },
         { k:"grass",   x:90, y:90, s:20, z:2, o:.9, flip:1 }
       ],
       items:[
-        { n:"Bird",      f:"bird",      x:22, y:30, s:13, sound:"Tweet tweet", sfx:"parrot", call:"chirp" },
+        { n:"Bird",      f:"bird",      x:80, y:33, s:12, sound:"Tweet tweet", sfx:"parrot", call:"chirp" },
         { n:"Butterfly", f:"butterfly", x:56, y:33, s:15, sound:"Flutter flutter", call:"swish" },
         { n:"Bee",       f:"bee",       x:72, y:46, s:12, sound:"Buzz", sfx:"bee", call:"buzz" },
         { n:"Squirrel",  f:"squirrel",  x:12, y:71, s:15, sound:"Nibble nibble", call:"squeak" },
@@ -410,39 +410,43 @@ window.CONFIG = {
       sky:["#b9e3f4","#eaf7fc"], ground:"#d8e4ea", ground2:"#bfd0da", groundTop:62,
       decor:[
         { k:"tiles",  x:50, y:26, s:104, z:0, o:.55 },
-        { k:"window", x:86, y:16, s:19, z:1 },
-        { k:"shelf",  x:33, y:46, s:58, z:1 },
-        { k:"tub",    x:50, y:77, s:74, z:2 }
+        { k:"window", x:88, y:15, s:17, z:1 },
+        { k:"shelf",  x:52, y:36, s:44, z:1 },
+        { k:"vanity", x:16, y:62, s:24, z:2 },
+        { k:"tub",    x:61, y:78, s:64, z:2 }
       ],
       items:[
-        { n:"Towel",      f:"towel",      x:13, y:35, s:14, sound:"Soft and fluffy" },
-        { n:"Bubbles",    f:"bubbles",    x:33, y:33, s:16, sound:"Pop pop pop", call:"pop" },
-        { n:"Toothbrush", f:"toothbrush", x:53, y:35, s:15, sound:"Scrub scrub" },
-        { n:"Soap",       f:"soap",       x:8,  y:58, s:13, sound:"Squish squish" },
-        { n:"Sponge",     f:"sponge",     x:93, y:57, s:13, sound:"Scrub scrub" },
+        { n:"Towel",      f:"towel",      x:60, y:24, s:13, sound:"Soft and fluffy" },
+        { n:"Bubbles",    f:"bubbles",    x:38, y:21, s:14, sound:"Pop pop pop", call:"pop" },
+        { n:"Toothbrush", f:"toothbrush", x:24, y:54, s:10, sound:"Scrub scrub" },
+        { n:"Soap",       f:"soap",       x:7,  y:54, s:8,  sound:"Squish squish" },
+        { n:"Sponge",     f:"sponge",     x:89, y:64, s:11, sound:"Scrub scrub" },
         { n:"Duck",       f:"duck",       x:33, y:68, s:15, sound:"Quack quack", sfx:"duck", call:"quack" },
         { n:"Boat",       f:"boat",       x:57, y:69, s:18, sound:"Toot toot", sfx:"boat", call:"splash" },
         { n:"Cup",        f:"cup",        x:75, y:74, s:13, sound:"Splish splash", call:"splash" },
         { n:"Fish",       f:"fish",       x:45, y:76, s:14, sound:"Blub blub", sfx:"fish", call:"splash" }
       ]},
 
+    /* The owl is gone, the bed is a crib, and the moon sits in the glass
+       instead of across the window frame. The book and the lamp now rest on
+       something - a shelf and a nightstand - rather than floating. */
     { id:"bedtime", title:"Bedtime", sun:false,
       sky:["#39406e","#6468a0"], ground:"#8a6446", ground2:"#6b4b33", groundTop:72,
       decor:[
-        { k:"nightwindow", x:72, y:26, s:28, z:1 },
-        { k:"shelf",       x:16, y:40, s:28, z:1 },
-        { k:"rug",         x:44, y:93, s:64, z:1, o:.95 }
+        { k:"nightwindow", x:74, y:26, s:26, z:1 },
+        { k:"shelf",       x:17, y:44, s:30, z:1 },
+        { k:"nightstand",  x:92, y:70, s:17, z:1 },
+        { k:"rug",         x:44, y:93, s:64, z:1, o:.95 },
+        { k:"crib",        x:46, y:70, s:46, z:3 }
       ],
       items:[
-        { n:"Moon",   f:"moon",   x:66, y:19, s:9,  sound:"Shhh" },
-        { n:"Star",   f:"star",   x:79, y:30, s:7,  sound:"Twinkle twinkle", call:"twinkle" },
-        { n:"Owl",    f:"owl",    x:16, y:29, s:12, sound:"Hoo hoo" },
-        { n:"Lamp",   f:"lamp",   x:91, y:57, s:13, sound:"Click click click", call:"ding" },
-        { n:"Book",   f:"book",   x:9,  y:63, s:14, sound:"Once upon a time" },
-        { n:"Bed",    f:"bed",    x:44, y:69, s:38 },
-        { n:"Teddy",  f:"teddy",  x:58, y:78, s:15, sound:"Night night" },
-        { n:"Pillow", f:"pillow", x:20, y:86, s:17, sound:"Soft and fluffy" },
-        { n:"Sheep",  f:"sheep",  x:82, y:86, s:16, sound:"Baa", sfx:"sheep", call:"baa" }
+        { n:"Moon",   f:"moon",   x:68, y:22, s:7,  sound:"Shhh" },
+        { n:"Star",   f:"star",   x:80, y:33, s:6,  sound:"Twinkle twinkle", call:"twinkle" },
+        { n:"Lamp",   f:"lamp",   x:92, y:57, s:13, sound:"Click click click", call:"ding" },
+        { n:"Book",   f:"book",   x:14, y:38, s:13, sound:"Once upon a time" },
+        { n:"Teddy",  f:"teddy",  x:57, y:66, s:13, sound:"Night night" },
+        { n:"Pillow", f:"pillow", x:36, y:67, s:14, sound:"Soft and fluffy" },
+        { n:"Sheep",  f:"sheep",  x:16, y:88, s:16, sound:"Baa", sfx:"sheep", call:"baa" }
       ]}
   ],
 
