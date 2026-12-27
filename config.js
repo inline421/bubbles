@@ -206,7 +206,7 @@ window.CONFIG = {
   characterSrc: "character.webp",
   /* appended to the bundled image URL for the same reason every script URL
      carries one: a fresh index.html must never pair with a stale cached asset */
-  assetVersion: "?v=3.51.0",
+  assetVersion: "?v=3.52.0",
   characterAspect: 896/1195,
 
 
@@ -356,7 +356,7 @@ window.CONFIG = {
         { n:"Bicycle",   f:"bike",      x:50, y:88, s:16, sound:"Ring ring", sfx:"bicycle", call:"ding" }
       ]},
 
-    /* ---- four rooms and a garden (added 3.51.0) -------------------------
+    /* ---- four rooms and a garden (added 3.52.0) -------------------------
        Farm / Ocean / Jungle / Town are all places she is taken to. These
        four are the places she already is: the words come from her own day,
        which is where a 15-month-old's vocabulary actually comes from. The

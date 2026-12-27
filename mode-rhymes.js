@@ -106,12 +106,13 @@ window.ModeRhymes = (function () {
        the first two lines take half a phrase each and the third takes a
        whole one. gridTail is the phrase the song still needs after the last
        cue starts, so the fit can be checked against the measured span. */
-    grid: function () {
-      var g = [], v, k, off = [0, 0.5, 1];
-      for (v = 0; v < 8; v++) for (k = 0; k < 3; k++) g.push(v * 2 + off[k]);
-      return g;
-    },
-    gridTail: 1
+    /* A verse divides in four: line 1, line 2, then line 3 which takes the
+       whole second half. Measured verse period 11.16s -> 2.79 / 2.79 / 5.58,
+       which is what the recording does. */
+    /* Where each line falls inside a verse, as a fraction of it. The verse
+       measures 11.16s on the recording, so this is 0 / 2.79 / 5.58 - the
+       third line takes the whole second half, which is how it is sung. */
+    offsets: [0, 0.25, 0.5]
   };
 
   var SPIDER = {
@@ -124,8 +125,7 @@ window.ModeRhymes = (function () {
       { say: "Out came the sun and dried up all the rain",        act: "sun" },
       { say: "And the itsy bitsy spider climbed up the spout again", act: "climb" }
     ],
-    grid: function () { return [0, 1, 2, 3]; },
-    gridTail: 1
+    offsets: [0, 0.25, 0.5, 0.75]
   };
 
   /* ---- 3. Head, Shoulders, Knees and Toes -----------------------------
@@ -146,33 +146,38 @@ window.ModeRhymes = (function () {
      verses the fit check rejects the grid and falls back to spacing. */
   function part(w, id) { return { say: w, act: "point", who: id || w.toLowerCase() }; }
 
-  var HSKT_VERSES = 6;
-  var BODY = (function () {
+  var HSKT_VERSES = 8;
+  function buildHsktCues(verses) {
     var cues = [], v, k;
     var six = ["Head", "Shoulders", "Knees", "Toes", "Knees", "Toes"];
     var four = [["Eyes", "eye"], ["Ears", "ear"], ["Mouth", "mouth"], ["Nose", "nose"]];
-    for (v = 0; v < HSKT_VERSES; v++) {
+    for (v = 0; v < verses; v++) {
       for (k = 0; k < 6; k++) cues.push(part(six[k]));
       for (k = 0; k < 6; k++) cues.push(part(six[k]));
       for (k = 0; k < 4; k++) cues.push(part(four[k][0], four[k][1]));
       for (k = 0; k < 6; k++) cues.push(part(six[k]));
     }
+    return cues;
+  }
+  var BODY = (function () {
+    var cues = buildHsktCues(HSKT_VERSES);
     return {
       id: "body",
       title: "Head, Shoulders, Knees and Toes",
       bg: "#f7efe2",
       cues: cues,
-      grid: function () {
-        var g = [], v, k;
-        for (v = 0; v < HSKT_VERSES; v++) {
-          for (k = 0; k < 6; k++) g.push(v * 4 + 0 + k / 6);
-          for (k = 0; k < 6; k++) g.push(v * 4 + 1 + k / 6);
-          for (k = 0; k < 4; k++) g.push(v * 4 + 2 + k / 4);
-          for (k = 0; k < 6; k++) g.push(v * 4 + 3 + k / 6);
-        }
-        return g;
-      },
-      gridTail: 1 / 6
+      /* Four lines to a verse; six points on each except the eyes/ears line,
+         which has four. Measured verse period 13.09s over 106.5s of singing
+         = EIGHT verses, not the six this list used to hold. */
+      offsets: (function () {
+        /* Four lines to a verse, a quarter each. Six points on each line
+           except the eyes/ears/mouth/nose line, which has four. */
+        var o = [], L, k, pts = [6, 6, 4, 6];
+        for (L = 0; L < 4; L++)
+          for (k = 0; k < pts[L]; k++) o.push(L / 4 + (k / pts[L]) / 4);
+        return o;
+      })(),
+      rebuild: function (verses) { return buildHsktCues(verses); }
     };
   })();
 
@@ -729,13 +734,23 @@ window.ModeRhymes = (function () {
     return e;
   }
 
-  function phraseOf(e, win) {
-    var i, lag, n = e.length, mean = 0;
-    for (i = 0; i < n; i++) mean += e[i];
+  /* The verse period, found by autocorrelating the ONSET pattern rather
+     than the loudness. Loudness autocorrelation kept landing on the phrase
+     (half a verse) and on neighbouring values a few percent out, and a few
+     percent compounds into seconds by the last verse - which is what "it
+     trails as it goes on" was. Onsets are where syllables start, so the
+     repeat shows up cleanly: on the real files this returns 11.16s for
+     Wheels on the Bus and 13.09s for Head, Shoulders, Knees and Toes, each
+     with its own double (22.3 / 26.2) as the second peak, which is what a
+     true period looks like. */
+  function versePeriod(flux, win) {
+    var n = flux.length, i, lag, mean = 0;
+    for (i = 0; i < n; i++) mean += flux[i];
     mean /= n || 1;
-    var x = e.map(function (v) { return v - mean; });
+    var x = new Array(n);
+    for (i = 0; i < n; i++) x[i] = flux[i] - mean;
+    var lo = Math.round(5 / win), hi = Math.round(30 / win);
     var best = 0, bestLag = 0, s, c;
-    var lo = Math.round(2 / win), hi = Math.round(20 / win);
     for (lag = lo; lag <= hi && lag < n - 20; lag++) {
       s = 0; c = 0;
       for (i = 0; i + lag < n; i++) { s += x[i] * x[i + lag]; c++; }
@@ -783,42 +798,45 @@ window.ModeRhymes = (function () {
       }
       var last = e.length - 1;
       while (last > 0 && e[last] < peak * 0.12) last--;
+      var flux = new Array(e.length);
+      for (i = 0; i < e.length; i++) flux[i] = i ? Math.max(0, e[i] - e[i - 1]) : 0;
       return { dur: dur, first: first * WIN, last: last * WIN,
-               phrase: phraseOf(e, WIN) };
+               verse: versePeriod(flux, WIN) };
     }).catch(function () { return null; });
   }
 
-  /* Absolute start time for every cue.
+  /* Absolute start time for every cue, laid out on the MEASURED verse.
 
-     Where a song declares a grid, the phrase length is DERIVED: the singing
-     has to fill the measured span exactly, so phrase = span / grid units.
-     That is better than the autocorrelation figure, which is only accurate
-     to a few percent and compounds over sixteen phrases. Autocorrelation is
-     kept purely as a sanity check - if the two disagree wildly the file is
-     not the song this grid was written for, and proportional spacing is
-     safer than a confidently wrong grid. */
-  function cueTimes(sg, m) {
-    var n = sg.cues.length, i, t = [];
-    var first = m ? m.first : 0;
-    var last  = m ? m.last  : 0;
-    var span  = last - first;
-    if (!(span > 1)) { first = 0; span = (m && m.dur) || 0; }
+     Everything before this assumed a tempo and then drifted. This asks the
+     file how long a verse is and places the words on that, so a recording
+     that runs slightly fast or slow is followed rather than guessed at.
 
-    if (sg.grid && span > 1) {
-      var g = sg.grid();
-      if (g.length === n) {
-        var units = g[n - 1] - g[0] + (sg.gridTail || 1);
-        var phrase = span / units;
-        var sane = !m || !(m.phrase > 0.5) ||
-                   (phrase / m.phrase > 0.6 && phrase / m.phrase < 1.7);
-        if (sane) {
-          for (i = 0; i < n; i++) t.push(first + (g[i] - g[0]) * phrase);
-          return t;
-        }
+     Each song says how its verse is divided (`lines`), and how many points
+     fall on each line. Where the whole song is one verse repeated - Head,
+     Shoulders is - the number of verses is derived from the recording too,
+     and the cue list is rebuilt to match. That is what was wrong there: the
+     file has EIGHT verses and the list had six, so nothing could line up. */
+  function planSong(sg, m) {
+    var i, t = [], n;
+    var ok = m && m.verse > 2 && sg.offsets &&
+             (m.last - m.first) > m.verse * 0.8;
+    if (ok) {
+      var P = m.verse;
+      var per = sg.offsets.length;
+      if (sg.rebuild) {
+        var want = Math.max(1, Math.round((m.last - m.first) / P));
+        sg.cues = sg.rebuild(want);
       }
+      n = sg.cues.length;
+      for (i = 0; i < n; i++)
+        t.push(m.first + Math.floor(i / per) * P + sg.offsets[i % per] * P);
+      return t;
     }
+    n = sg.cues.length;
     var w = [], total = 0;
     for (i = 0; i < n; i++) { w.push(Math.max(6, sg.cues[i].say.length)); total += w[i]; }
+    var first = m ? m.first : 0;
+    var span  = m ? Math.max(1, m.last - m.first) : 1;
     var acc = 0;
     for (i = 0; i < n; i++) { t.push(first + span * acc / total); acc += w[i]; }
     return t;
@@ -838,7 +856,11 @@ window.ModeRhymes = (function () {
         } catch (e) {}
         analyse(blob).then(function (m) {
           MEASURE[sg.id] = m;
-          TIMES[sg.id] = cueTimes(sg, m);
+          TIMES[sg.id] = planSong(sg, m);
+          /* Left deliberately: without a way to see what the file was
+             measured as, a sync complaint is unguessable from the outside. */
+          try { (window.__rh = window.__rh || {})[sg.id] =
+                { measured: m, times: TIMES[sg.id], cues: sg.cues.length }; } catch (e) {}
         });
       });
     });
