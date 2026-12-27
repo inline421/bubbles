@@ -57,6 +57,8 @@
     if (id === "counting") return { impl: window.ModeLearn.counting };
     if (id === "colours")  return { impl: window.ModeLearn.colours };
     if (id === "shapes")   return { impl: window.ModeLearn.shapes };
+    if (id === "peek")   return { impl: window.ModePeek };
+    if (id === "rhymes") return { impl: window.ModeRhymes };
     if (id === "photos") return { impl: window.ModePhotos };
     if (id === "findus") return { impl: window.ModeFindUs };
     return null;
@@ -135,6 +137,20 @@
       '<rect x="0" y="66" width="100" height="34" fill="#9aa5b1"/>' +
       '<path d="M14 62 h44 l14 -14 h10 q8 0 8 8 v6 h8 v14 H14 Z" fill="#d8443c"/>' +
       '<circle cx="32" cy="78" r="8" fill="#2a2f36"/><circle cx="70" cy="78" r="8" fill="#2a2f36"/></svg>'; },
+    rhymes:    function(){ return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path d="M38 72 V26 l34 -8 v46" fill="none" stroke="#e86ba4" stroke-width="7" stroke-linejoin="round"/>' +
+      '<ellipse cx="29" cy="73" rx="11" ry="9" fill="#e86ba4"/>' +
+      '<ellipse cx="63" cy="64" rx="11" ry="9" fill="#e86ba4"/></svg>'; },
+    peek:      function(){ return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<rect x="8" y="16" width="38" height="68" rx="6" fill="#6cc46e"/>' +
+      '<circle cx="39" cy="50" r="3.4" fill="#fff"/>' +
+      '<rect x="54" y="16" width="38" height="68" rx="6" fill="#f2f6fa" stroke="#cfd6de" stroke-width="3"/>' +
+      '<circle cx="66" cy="44" r="4" fill="#2a2f36"/><circle cx="80" cy="44" r="4" fill="#2a2f36"/>' +
+      '<path d="M66 60 q7 7 14 0" stroke="#2a2f36" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'; },
+    "scene-backyard": function(){ return tileImg("scenes/backyard/butterfly"); },
+    "scene-kitchen":  function(){ return tileImg("scenes/kitchen/banana"); },
+    "scene-bath":     function(){ return tileImg("scenes/bath/duck"); },
+    "scene-bedtime":  function(){ return tileImg("scenes/bedtime/moon"); },
     findus:    function(){ return tileImg("findus/tile"); },
     photos:    function(){ return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
       '<rect x="10" y="20" width="80" height="60" rx="9" fill="#fbfbfd"/>' +
@@ -150,7 +166,7 @@
       b.type = "button";
       b.className = "mode-tile";
       var th = m.theme ? CFG.themes[m.theme] : null;
-      b.style.setProperty("--hue", (th && th.hue) || (m.id === "photos" ? "#6cc46e" : m.id === "findus" ? "#f0a244" : "#e86ba4"));
+      b.style.setProperty("--hue", (th && th.hue) || m.hue || (m.id === "photos" ? "#6cc46e" : m.id === "findus" ? "#f0a244" : "#e86ba4"));
       b.setAttribute("aria-label", m.title);
       b.innerHTML = '<span class="mode-art" data-mode="' + m.id + '">' +
                       ((TILE_ART[m.id] && TILE_ART[m.id]()) || '') + '</span>' +

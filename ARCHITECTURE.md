@@ -187,3 +187,76 @@ people pick the same number.
 start work**, and if it has moved since you began, go above whatever is
 there now. If the live app disagrees with raw.githubusercontent for the same
 file, this is why: bump again rather than waiting for the cache.
+
+## Four more scenes, Peekaboo and Songs (added 3.40.0)
+
+**Scenes.** `backyard`, `kitchen` ("Snack Time"), `bath`, `bedtime` are ordinary
+rows in `CONFIG.scenes` — no new code. Two of them are indoor, which works
+because `sun:false` removes BOTH the sun and the horizon rise, and the
+sky/ground gradient then reads as a wall and a floor. `mode-scene.js` gained
+the indoor scenery for them: `window`, `nightwindow`, `shelf`, `rug`,
+`counter`, `cupboard`, `tiles`, `tub`, `mat`, `flowers`, `grass`.
+
+Scene coordinates are the CENTRE of the sticker (`.scene-item` carries
+`translate(-50%,-50%)`), as percentages of the screen. Do not compute them —
+place roughly, screenshot in a real browser at 1194x834, and nudge. That is
+how these four were laid out and it is far quicker than arithmetic.
+
+Art: generated as one 3x3 sheet per scene and cut with `gen/cutout.py`, which
+flood-fills the background in from the border rather than thresholding white
+(a white pillow and a glass of milk are mostly white), drops enclosed white
+regions only when they measure flat enough to be page rather than highlight,
+bleeds the object's colour outward before feathering, and resizes in
+premultiplied space. Skipping either of the last two puts a pale halo round
+every sticker on a dark background.
+
+**`mode-peek.js` / `window.ModePeek`** — six doors, 3x2. Tap one: it swings
+open, an animal pops out, the app says "Peekaboo" and then the animal's name
+and noise, and the door shuts itself after 3.2s and quietly swaps in a
+different animal. It draws its whole cast from `CONFIG.themes.animals`, so
+every sticker and every baked word it needs already shipped. Object
+permanence is the 12-18 month milestone; that is the reason this screen
+exists.
+
+**`mode-rhymes.js` / `window.ModeRhymes`** — "Songs": The Wheels on the Bus,
+The Itsy Bitsy Spider, Head Shoulders Knees and Toes. Each song is a list of
+cues `{ say, act, who }`; the player speaks a cue through `Sound.say` and
+moves on when that clip has finished, so the picture is in step with the
+words with no table of hand-typed timings to go stale. Tapping skips a verse.
+
+The bus windows hold the family, cropped out of the Find Us! pages into
+`songs/faces/*.webp` (mom drives; dad, grandpa, abuela, lauren, oma and
+sabrina ride; indie and harlow share the back window). If a Find Us! page is
+ever redrawn, these crops go stale with it.
+
+Three traps this module hit, all of which look like "it works" until you
+watch it:
+
+- **Wait for `waiting()` as well as `busy()`.** They are different clocks.
+  `busy()` ends with the audio; `waiting()` runs on for `CONFIG.tapGapMs`
+  after it, and `say()` REFUSES while `waiting()` is true. Polling `busy()`
+  alone requested the next line inside that gap, `say()` returned false, and
+  every second line of every song was silent while the animation carried on
+  as though it had sung.
+- **There is a floor on each cue as well as a ceiling.** `audio.js` warms the
+  clip cache gently in the background, so early on a line can be asked for
+  before its mp3 has decoded; `say()` then falls through to the device voice,
+  which reports nothing, `busy()` never goes true, and the song sprints
+  through eight verses in a second.
+- **`transform-origin` in px on an SVG child is CSS pixels of the rendered
+  box, not viewBox units.** `transform-origin:96px 186px` on a wheel put the
+  pivot off in a corner once the SVG scaled up, and the wheel swung round the
+  screen. Use `transform-box:fill-box; transform-origin:center` and let the
+  element's own bounding box be the frame.
+
+Both new modules inject their own CSS instead of adding to `style.css`. That
+is deliberate: `style.css` is edited by both sessions on this repo and a
+whole-file upload there has destroyed work twice. A self-contained module
+cannot do that.
+
+**Building a release.** `patch/apply.py` fetches `config.js`, `app.js`,
+`index.html` and `mode-scene.js` from main, applies each change at an anchor
+that must match exactly once, asserts that every CRITICAL marker (the Find
+Us! tile, the three holiday tiles, `mode-photos.js`, `tapPolicy`) survived,
+and refuses to write anything if an anchor missed or a marker was lost. Use
+it rather than editing a working copy that may be hours old.

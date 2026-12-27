@@ -129,6 +129,110 @@ window.ModeScene = (function () {
         '<path d="M6 4 q4 -2.5 8 0 t8 0"/><path d="M40 7 q4 -2.5 8 0 t8 0"/>' +
         '<path d="M74 3.5 q4 -2.5 8 0 t8 0"/></g></svg>';
     },
+    /* ---- indoor scenery (added 3.40.0) ---------------------------------
+       The sky/ground gradient becomes a wall and a floor as soon as a scene
+       sets `sun:false`; these pieces are what then make it read as a room
+       rather than two coloured bands. */
+    nightwindow: function () {
+      return '<svg viewBox="0 0 100 112" aria-hidden="true">' +
+        '<rect x="2" y="2" width="96" height="98" rx="6" fill="#141a38"/>' +
+        '<g fill="#fdf3c8">' +
+        '<circle cx="26" cy="24" r="2.2"/><circle cx="64" cy="16" r="1.6"/>' +
+        '<circle cx="80" cy="38" r="2"/><circle cx="42" cy="50" r="1.5"/>' +
+        '<circle cx="18" cy="64" r="1.8"/><circle cx="72" cy="76" r="1.5"/>' +
+        '<circle cx="34" cy="86" r="1.4"/><circle cx="56" cy="66" r="1.2"/></g>' +
+        '<rect x="2" y="2" width="96" height="98" rx="6" fill="none" stroke="#efe8d8" stroke-width="7"/>' +
+        '<rect x="46" y="2" width="8" height="98" fill="#efe8d8"/>' +
+        '<rect x="2" y="47" width="96" height="8" fill="#efe8d8"/>' +
+        '<rect x="0" y="99" width="100" height="10" rx="3" fill="#ded5c0"/></svg>';
+    },
+    window: function () {
+      return '<svg viewBox="0 0 100 112" aria-hidden="true">' +
+        '<rect x="2" y="2" width="96" height="98" rx="6" fill="#c3e8fb"/>' +
+        '<circle cx="72" cy="26" r="11" fill="#ffe887"/>' +
+        '<path d="M2 72 q22 -16 44 -5 q26 13 52 -3 V100 H2 Z" fill="#8fcf74" opacity=".9"/>' +
+        '<rect x="2" y="2" width="96" height="98" rx="6" fill="none" stroke="#efe8d8" stroke-width="7"/>' +
+        '<rect x="46" y="2" width="8" height="98" fill="#efe8d8"/>' +
+        '<rect x="2" y="47" width="96" height="8" fill="#efe8d8"/>' +
+        '<rect x="0" y="99" width="100" height="10" rx="3" fill="#ded5c0"/></svg>';
+    },
+    shelf: function () {
+      return '<svg viewBox="0 0 100 22" aria-hidden="true">' +
+        '<rect x="0" y="3" width="100" height="8" rx="3" fill="#a8763f"/>' +
+        '<rect x="0" y="3" width="100" height="3" rx="1.5" fill="#c99257"/>' +
+        '<rect x="12" y="11" width="7" height="10" rx="2" fill="#8a6239"/>' +
+        '<rect x="81" y="11" width="7" height="10" rx="2" fill="#8a6239"/></svg>';
+    },
+    rug: function () {
+      return '<svg viewBox="0 0 100 44" aria-hidden="true">' +
+        '<ellipse cx="50" cy="22" rx="49" ry="21" fill="#a8566a"/>' +
+        '<ellipse cx="50" cy="22" rx="39" ry="15" fill="none" stroke="#edd6c4" stroke-width="3"/>' +
+        '<ellipse cx="50" cy="22" rx="27" ry="10" fill="#c27084"/></svg>';
+    },
+    counter: function () {
+      return '<svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">' +
+        '<rect x="0" y="0" width="100" height="5" rx="1.6" fill="#f4f0e6"/>' +
+        '<rect x="0" y="4.4" width="100" height="1.8" fill="#d6cfc0"/>' +
+        '<rect x="0" y="6" width="100" height="28" fill="#b9825a"/>' +
+        '<g stroke="#9c6a47" stroke-width="1" fill="none">' +
+        '<path d="M25 6 V34"/><path d="M50 6 V34"/><path d="M75 6 V34"/></g>' +
+        '<g fill="#efe8d8"><rect x="33" y="13" width="13" height="2.2" rx="1.1"/>' +
+        '<rect x="58" y="13" width="13" height="2.2" rx="1.1"/></g></svg>';
+    },
+    cupboard: function () {
+      return '<svg viewBox="0 0 100 70" aria-hidden="true">' +
+        '<rect x="2" y="2" width="96" height="66" rx="5" fill="#b07f4e"/>' +
+        '<rect x="7" y="7" width="40" height="56" rx="3" fill="#d9a773"/>' +
+        '<rect x="53" y="7" width="40" height="56" rx="3" fill="#d9a773"/>' +
+        '<circle cx="42" cy="35" r="3" fill="#7d5730"/>' +
+        '<circle cx="58" cy="35" r="3" fill="#7d5730"/></svg>';
+    },
+    tiles: function () {
+      var g = "", r, c;
+      for (r = 0; r < 4; r++)
+        for (c = 0; c < 10; c++)
+          g += '<rect x="' + (c * 10 + 0.7) + '" y="' + (r * 10 + 0.7) +
+               '" width="8.6" height="8.6" rx="1.4" fill="#ffffff" opacity=".5"/>';
+      return '<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">' +
+        g + '</svg>';
+    },
+    tub: function () {
+      return '<svg viewBox="0 0 100 50" aria-hidden="true">' +
+        '<path d="M93 3 q6 0 6 7 v4" stroke="#aebcc6" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+        '<path d="M4 10 h92 q3 0 3 4 v18 q0 14 -14 14 H15 Q1 46 1 32 V14 q0 -4 3 -4 Z" fill="#f4f8fa"/>' +
+        '<path d="M7 13 h86 v7 q0 4 -4 4 H11 q-4 0 -4 -4 Z" fill="#8fd0ea"/>' +
+        '<path d="M4 10 h92 q3 0 3 4 v18 q0 14 -14 14 H15 Q1 46 1 32 V14 q0 -4 3 -4 Z" fill="none" stroke="#c0d0d9" stroke-width="2.4"/>' +
+        '<g fill="#c6d2da"><rect x="13" y="45" width="7" height="5" rx="2"/>' +
+        '<rect x="80" y="45" width="7" height="5" rx="2"/></g></svg>';
+    },
+    mat: function () {
+      return '<svg viewBox="0 0 100 34" aria-hidden="true">' +
+        '<rect x="2" y="2" width="96" height="30" rx="8" fill="#6fb6d0"/>' +
+        '<rect x="8" y="8" width="84" height="18" rx="5" fill="none" stroke="#a8dcee" stroke-width="2.6"/></svg>';
+    },
+    flowers: function () {
+      var g = "", xs = [10, 31, 52, 73, 92],
+          cs = ["#f2778f", "#ffd84a", "#c3aef5", "#ff9a5c", "#fbf4e6"], i, k, a;
+      for (i = 0; i < xs.length; i++) {
+        g += '<path d="M' + xs[i] + ' 42 V23" stroke="#3d8a3a" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
+        g += '<g fill="' + cs[i] + '">';
+        for (k = 0; k < 5; k++) {
+          a = k * 72 * Math.PI / 180;
+          g += '<circle cx="' + (xs[i] + Math.cos(a) * 4.6).toFixed(1) +
+               '" cy="' + (20 + Math.sin(a) * 4.6).toFixed(1) + '" r="3.1"/>';
+        }
+        g += '</g><circle cx="' + xs[i] + '" cy="20" r="2.1" fill="#ffe066"/>';
+      }
+      return '<svg viewBox="0 0 100 44" aria-hidden="true">' + g + '</svg>';
+    },
+    grass: function () {
+      return '<svg viewBox="0 0 100 26" aria-hidden="true">' +
+        '<g fill="none" stroke="#3d8a3a" stroke-width="3" stroke-linecap="round">' +
+        '<path d="M10 26 q-2 -12 2 -18"/><path d="M21 26 q3 -11 -1 -17"/>' +
+        '<path d="M34 26 q-3 -13 1 -19"/><path d="M46 26 q4 -10 0 -16"/>' +
+        '<path d="M60 26 q-3 -12 2 -18"/><path d="M74 26 q3 -11 -1 -17"/>' +
+        '<path d="M88 26 q-2 -13 2 -18"/></g></svg>';
+    },
     sun: function () {
       return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
         '<circle cx="50" cy="50" r="34" fill="#ffe066"/>' +

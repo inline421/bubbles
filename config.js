@@ -201,7 +201,7 @@ window.CONFIG = {
   characterSrc: "character.webp",
   /* appended to the bundled image URL for the same reason every script URL
      carries one: a fresh index.html must never pair with a stale cached asset */
-  assetVersion: "?v=3.36.0",
+  assetVersion: "?v=3.40.0",
   characterAspect: 896/1195,
 
 
@@ -349,12 +349,103 @@ window.CONFIG = {
         { n:"Train",     f:"train",     x:50, y:66, s:26, sound:"Choo choo", sfx:"train", call:"choochoo" }, /* on the rails */
         { n:"Car",       f:"car",       x:18, y:85, s:19, sound:"Beep beep", sfx:"car", call:"honk" },
         { n:"Bicycle",   f:"bike",      x:50, y:88, s:16, sound:"Ring ring", sfx:"bicycle", call:"ding" }
+      ]},
+
+    /* ---- four rooms and a garden (added 3.40.0) -------------------------
+       Farm / Ocean / Jungle / Town are all places she is taken to. These
+       four are the places she already is: the words come from her own day,
+       which is where a 15-month-old's vocabulary actually comes from. The
+       two indoor ones carry `sun:false` - that switch also removes the
+       horizon rise, which is what turns the sky/ground gradient into a wall
+       and a floor. */
+    { id:"backyard", title:"Backyard",
+      sky:["#9ad9f5","#e4f4fb"], ground:"#74c25f", ground2:"#54a046", groundTop:56,
+      decor:[
+        { k:"cloud",   x:24, y:12, s:18, o:.9 }, { k:"cloud", x:70, y:9, s:14, o:.72 },
+        { k:"tree",    x:86, y:39, s:21, z:1 },
+        { k:"bush",    x:10, y:58, s:14, z:2 },
+        { k:"fence",   x:44, y:54, s:46, z:1, o:.9 },
+        { k:"flowers", x:68, y:74, s:26, z:2 },
+        { k:"grass",   x:20, y:82, s:22, z:2, o:.9 },
+        { k:"grass",   x:90, y:90, s:20, z:2, o:.9, flip:1 }
+      ],
+      items:[
+        { n:"Bird",      f:"bird",      x:22, y:30, s:13, sound:"Tweet tweet", sfx:"parrot", call:"chirp" },
+        { n:"Butterfly", f:"butterfly", x:56, y:33, s:15, sound:"Flutter flutter", call:"swish" },
+        { n:"Bee",       f:"bee",       x:72, y:46, s:12, sound:"Buzz", sfx:"bee", call:"buzz" },
+        { n:"Squirrel",  f:"squirrel",  x:12, y:71, s:15, sound:"Nibble nibble", call:"squeak" },
+        { n:"Flower",    f:"flower",    x:38, y:73, s:11, sound:"Sniff sniff" },
+        { n:"Ladybug",   f:"ladybug",   x:58, y:81, s:12, sound:"Tap tap tap", call:"skitter" },
+        { n:"Snail",     f:"snail",     x:84, y:77, s:15, sound:"Squish squish" },
+        { n:"Worm",      f:"worm",      x:28, y:91, s:14, sound:"Wiggle wiggle" },
+        { n:"Ant",       f:"ant",       x:62, y:90, s:12, sound:"Tap tap tap", call:"skitter" }
+      ]},
+
+    { id:"kitchen", title:"Snack Time", sun:false,
+      sky:["#f6dfb8","#fff7ea"], ground:"#c0a07c", ground2:"#a98a68", groundTop:70,
+      decor:[
+        { k:"cupboard", x:18, y:19, s:30, z:1 },
+        { k:"window",   x:76, y:22, s:26, z:1 },
+        { k:"tiles",    x:50, y:50, s:104, z:0, o:.45 },
+        { k:"counter",  x:50, y:76, s:106, z:1 }
+      ],
+      items:[
+        { n:"Bread",      f:"bread",      x:11, y:58, s:14, sound:"Munch munch" },
+        { n:"Bowl",       f:"bowl",       x:27, y:57, s:16, sound:"Crunch crunch" },
+        { n:"Spoon",      f:"spoon",      x:39, y:62, s:11, sound:"Click click click", call:"ding" },
+        { n:"Milk",       f:"milk",       x:50, y:55, s:10, sound:"Glug glug" },
+        { n:"Cup",        f:"cup",        x:61, y:58, s:11, sound:"Glug glug" },
+        { n:"Cookie",     f:"cookie",     x:50, y:66, s:10, sound:"Crunch crunch" },
+        { n:"Banana",     f:"banana",     x:74, y:59, s:15, sound:"Yum yum" },
+        { n:"Apple",      f:"apple",      x:88, y:58, s:11, sound:"Crunch crunch" },
+        { n:"Strawberry", f:"strawberry", x:68, y:67, s:8,  sound:"Yummy" }
+      ]},
+
+    { id:"bath", title:"Bath Time", sun:false,
+      sky:["#b9e3f4","#eaf7fc"], ground:"#d8e4ea", ground2:"#bfd0da", groundTop:62,
+      decor:[
+        { k:"tiles",  x:50, y:26, s:104, z:0, o:.55 },
+        { k:"window", x:86, y:16, s:19, z:1 },
+        { k:"shelf",  x:33, y:46, s:58, z:1 },
+        { k:"tub",    x:50, y:77, s:74, z:2 }
+      ],
+      items:[
+        { n:"Towel",      f:"towel",      x:13, y:35, s:14, sound:"Soft and fluffy" },
+        { n:"Bubbles",    f:"bubbles",    x:33, y:33, s:16, sound:"Pop pop pop", call:"pop" },
+        { n:"Toothbrush", f:"toothbrush", x:53, y:35, s:15, sound:"Scrub scrub" },
+        { n:"Soap",       f:"soap",       x:8,  y:58, s:13, sound:"Squish squish" },
+        { n:"Sponge",     f:"sponge",     x:93, y:57, s:13, sound:"Scrub scrub" },
+        { n:"Duck",       f:"duck",       x:33, y:68, s:15, sound:"Quack quack", sfx:"duck", call:"quack" },
+        { n:"Boat",       f:"boat",       x:57, y:69, s:18, sound:"Toot toot", sfx:"boat", call:"splash" },
+        { n:"Cup",        f:"cup",        x:75, y:74, s:13, sound:"Splish splash", call:"splash" },
+        { n:"Fish",       f:"fish",       x:45, y:76, s:14, sound:"Blub blub", sfx:"fish", call:"splash" }
+      ]},
+
+    { id:"bedtime", title:"Bedtime", sun:false,
+      sky:["#39406e","#6468a0"], ground:"#8a6446", ground2:"#6b4b33", groundTop:72,
+      decor:[
+        { k:"nightwindow", x:72, y:26, s:28, z:1 },
+        { k:"shelf",       x:16, y:40, s:28, z:1 },
+        { k:"rug",         x:44, y:93, s:64, z:1, o:.95 }
+      ],
+      items:[
+        { n:"Moon",   f:"moon",   x:66, y:19, s:9,  sound:"Shhh" },
+        { n:"Star",   f:"star",   x:79, y:30, s:7,  sound:"Twinkle twinkle", call:"twinkle" },
+        { n:"Owl",    f:"owl",    x:16, y:29, s:12, sound:"Hoo hoo" },
+        { n:"Lamp",   f:"lamp",   x:91, y:57, s:13, sound:"Click click click", call:"ding" },
+        { n:"Book",   f:"book",   x:9,  y:63, s:14, sound:"Once upon a time" },
+        { n:"Bed",    f:"bed",    x:44, y:69, s:38 },
+        { n:"Teddy",  f:"teddy",  x:58, y:78, s:15, sound:"Night night" },
+        { n:"Pillow", f:"pillow", x:20, y:86, s:17, sound:"Soft and fluffy" },
+        { n:"Sheep",  f:"sheep",  x:82, y:86, s:16, sound:"Baa", sfx:"sheep", call:"baa" }
       ]}
   ],
 
   modes: [
     { id:"bubbles",   theme:"bubbles",   title:"Bubbles"   },
+    { id:"rhymes",    title:"Songs",     hue:"#e86ba4" },
     { id:"animals",   theme:"animals",   title:"Animals"   },
+    { id:"peek",      title:"Peekaboo",  hue:"#6cc46e" },
     { id:"balls",     theme:"balls",     title:"Balls"     },
     { id:"halloween",    theme:"halloween",    title:"Halloween"    },
     { id:"thanksgiving", theme:"thanksgiving", title:"Thanksgiving" },
@@ -368,6 +459,10 @@ window.CONFIG = {
     { id:"scene-ocean",  scene:"ocean",  title:"Ocean"         },
     { id:"scene-jungle", scene:"jungle", title:"Jungle"        },
     { id:"scene-town",   scene:"town",   title:"Things That Go" },
+    { id:"scene-backyard", scene:"backyard", title:"Backyard",   hue:"#74c25f" },
+    { id:"scene-kitchen",  scene:"kitchen",  title:"Snack Time", hue:"#e0a83c" },
+    { id:"scene-bath",     scene:"bath",     title:"Bath Time",  hue:"#4f9fd8" },
+    { id:"scene-bedtime",  scene:"bedtime",  title:"Bedtime",    hue:"#6468a0" },
     { id:"findus",    title:"Find Us!"  },
     { id:"photos",    title:"Photos"    }
   ]
