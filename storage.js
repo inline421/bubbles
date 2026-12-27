@@ -1,9 +1,10 @@
 /* ===========================================================================
    storage.js — the ONLY place this app touches persistent storage.
 
-   Two stores:
+   Three stores:
      Prefs  — small settings, localStorage.
      Photos — image blobs, IndexedDB.
+     Songs  — audio blobs for the Songs tile, IndexedDB.
 
    *** PRIVACY — THE IMPORTANT PART ***
    Photos are read from the device's own file picker and written to IndexedDB
@@ -11,6 +12,14 @@
    committed to the repository, and never leave the iPad. The app makes zero
    network requests of any kind. This matters especially because the GitHub
    repo hosting this app is public — a child's photos must never go near it.
+
+   The same rule, for the same reason, covers SONGS. A parent may add their
+   own recording of a nursery rhyme from the device's file picker. That audio
+   is written to IndexedDB on the iPad and nowhere else: it is never uploaded,
+   never committed, and never served from the public Pages site. The app ships
+   no third-party audio at all, which is what keeps both the repo and any
+   future App Store submission clean no matter what a family keeps on their
+   own device.
 
    Everything is behind this one module so that swapping localStorage for
    @capacitor/preferences later is a change to this file alone.
@@ -56,7 +65,8 @@ window.Store = (function () {
      custom character image. Both live ON THIS DEVICE ONLY — never uploaded,
      never sent over the network, never committed to the repository. That
      matters especially for the character, which is a likeness of the child. */
-  var DB = "playtime-photos", STORE = "photos", CHAR = "character", VER = 2;
+  var DB = "playtime-photos", STORE = "photos", CHAR = "character",
+    SONGS = "songs", VER = 3;
   var dbp = null;
 
   function open() {
@@ -71,6 +81,9 @@ window.Store = (function () {
         }
         if (!db.objectStoreNames.contains(CHAR)) {
           db.createObjectStore(CHAR, { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains(SONGS)) {
+          db.createObjectStore(SONGS, { keyPath: "id" });
         }
       };
       req.onsuccess = function () { resolve(req.result); };
@@ -146,6 +159,33 @@ window.Store = (function () {
     });
   }
 
+  /* ---------------- songs the parent adds themselves ----------------
+     Keyed by the song id used in mode-rhymes.js ("bus", "spider", "body").
+     Stored whole: no re-encoding, because re-encoding audio in a canvas is
+     not a thing and a nursery rhyme is a couple of megabytes anyway. */
+  function setSong(id, blob) {
+    return tx("readwrite", function (s) {
+      s.put({ id: id, blob: blob, added: Date.now() }); return true;
+    }, SONGS).catch(function () { return false; });
+  }
+
+  function getSong(id) {
+    return tx("readonly", function (s) { return s.get(id); }, SONGS)
+      .then(function (rec) { return rec && rec.blob ? rec.blob : null; })
+      .catch(function () { return null; });
+  }
+
+  function songIds() {
+    return tx("readonly", function (s) { return s.getAllKeys(); }, SONGS)
+      .then(function (k) { return k || []; })
+      .catch(function () { return []; });
+  }
+
+  function clearSong(id) {
+    return tx("readwrite", function (s) { s.delete(id); return true; }, SONGS)
+      .catch(function () { return false; });
+  }
+
   /* ---------------- custom character ---------------- */
 
   /* Store the illustration the parent chose. Downscaled like the photos, for
@@ -202,6 +242,7 @@ window.Store = (function () {
     setCharacter:setCharacter, getCharacter:getCharacter, clearCharacter:clearCharacter,
     getCalibration:getCalibration, setCalibration:setCalibration, clearCalibration:clearCalibration,
     addPhoto:addPhoto, allPhotos:allPhotos, countPhotos:countPhotos,
-    clearPhotos:clearPhotos, importFile:importFile
+    clearPhotos:clearPhotos, importFile:importFile,
+    setSong:setSong, getSong:getSong, songIds:songIds, clearSong:clearSong
   };
 })();

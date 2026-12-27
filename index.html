@@ -11,10 +11,10 @@
 <title>Playtime</title>
 <!-- Asset URLs carry ?v= so a freshly fetched index.html can never be paired
      with stale cached scripts. Bump the version on every release. -->
-<link rel="manifest" href="manifest.webmanifest?v=3.42.0">
+<link rel="manifest" href="manifest.webmanifest?v=3.43.0">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=3.42.0">
+<link rel="stylesheet" href="style.css?v=3.43.0">
 </head>
 <body>
 
@@ -34,10 +34,19 @@
     <button type="button" id="add-photos-btn" class="ghost-btn">Add photos</button>
     <button type="button" id="character-btn" class="ghost-btn">Set her picture</button>
     <button type="button" id="recalib-btn" class="ghost-btn subtle" hidden>Redo tap positions</button>
+    <button type="button" id="song-audio-btn" class="ghost-btn">Song audio</button>
     <button type="button" id="sound-check-btn" class="ghost-btn subtle">Sound check</button>
     <input type="file" id="character-input" accept="image/*" hidden>
     <span class="foot-note">Photos stay on this iPad. Nothing is uploaded.</span>
     <pre id="sound-report" hidden></pre>
+    <!-- Parent-facing. Audio added here is written to this device's own
+         storage and NEVER uploaded, committed or served from the public
+         Pages site - same rule as her photos. See storage.js. -->
+    <div id="song-audio-panel" hidden>
+      <p class="foot-note">Add your own recording for each song. It stays on this iPad.</p>
+      <div id="song-audio-rows"></div>
+    </div>
+    <input type="file" id="song-audio-input" accept="audio/*" hidden>
   </div>
   <input type="file" id="photo-input" accept="image/*" multiple hidden>
 </main>
@@ -61,18 +70,18 @@
   <p id="guard-hint">Hold both top corners for 3 seconds to go back</p>
 </div>
 
-<script src="config.js?v=3.42.0"></script>
-<script src="audio.js?v=3.42.0"></script>
-<script src="storage.js?v=3.42.0"></script>
-<script src="sprites.js?v=3.42.0"></script>
-<script src="mode-float.js?v=3.42.0"></script>
-<script src="mode-body.js?v=3.42.0"></script>
-<script src="mode-learn.js?v=3.42.0"></script>
-<script src="mode-scene.js?v=3.42.0"></script>
-<script src="mode-photos.js?v=3.42.0"></script>
-<script src="mode-peek.js?v=3.42.0"></script>
-<script src="mode-rhymes.js?v=3.42.0"></script>
-<script src="mode-findus.js?v=3.42.0"></script>
-<script src="app.js?v=3.42.0"></script>
+<script src="config.js?v=3.43.0"></script>
+<script src="audio.js?v=3.43.0"></script>
+<script src="storage.js?v=3.43.0"></script>
+<script src="sprites.js?v=3.43.0"></script>
+<script src="mode-float.js?v=3.43.0"></script>
+<script src="mode-body.js?v=3.43.0"></script>
+<script src="mode-learn.js?v=3.43.0"></script>
+<script src="mode-scene.js?v=3.43.0"></script>
+<script src="mode-photos.js?v=3.43.0"></script>
+<script src="mode-peek.js?v=3.43.0"></script>
+<script src="mode-rhymes.js?v=3.43.0"></script>
+<script src="mode-findus.js?v=3.43.0"></script>
+<script src="app.js?v=3.43.0"></script>
 </body>
 </html>

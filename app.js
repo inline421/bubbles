@@ -383,6 +383,91 @@
     setTimeout(function(){ recalBtn.textContent = "Redo tap positions"; }, 3000);
   });
 
+  /* ---------- song audio (parent-facing) ---------------------------------
+     A parent can attach their own recording to each of the three rhymes.
+     The file is read by the device's own picker and written to IndexedDB ON
+     THIS DEVICE. It is never uploaded, never committed and never served from
+     the public Pages site, which is exactly how her photos are handled and
+     for the same reason: the repository is public. The app itself ships no
+     third-party audio, so nothing here changes what the project distributes.
+
+     This lives on the menu, which is parent territory - not inside the Songs
+     screen, where a toddler would find it. */
+  var SONG_ROWS = [
+    { id: "bus",    title: "The Wheels on the Bus" },
+    { id: "spider", title: "The Itsy Bitsy Spider" },
+    { id: "body",   title: "Head, Shoulders, Knees and Toes" }
+  ];
+  var saBtn   = document.getElementById("song-audio-btn");
+  var saPanel = document.getElementById("song-audio-panel");
+  var saRows  = document.getElementById("song-audio-rows");
+  var saInput = document.getElementById("song-audio-input");
+  var saTarget = null;
+
+  function renderSongRows() {
+    if (!saRows || !window.Store || !window.Store.songIds) return;
+    window.Store.songIds().then(function (have) {
+      saRows.innerHTML = "";
+      SONG_ROWS.forEach(function (row) {
+        var has = have.indexOf(row.id) >= 0;
+        var wrap = document.createElement("div");
+        wrap.className = "song-row";
+        wrap.style.cssText = "display:flex;align-items:center;gap:10px;" +
+          "flex-wrap:wrap;justify-content:center;margin:6px 0";
+
+        var name = document.createElement("span");
+        name.textContent = (has ? "\u2713 " : "\u2022 ") + row.title;
+        name.style.cssText = "min-width:14em;text-align:left;opacity:" +
+                             (has ? "1" : ".7");
+
+        var pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "ghost-btn subtle";
+        pick.textContent = has ? "Replace" : "Choose file";
+        pick.addEventListener("click", function () {
+          saTarget = row.id;
+          saInput.value = "";
+          saInput.click();
+        });
+        wrap.appendChild(name); wrap.appendChild(pick);
+
+        if (has) {
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "ghost-btn subtle";
+          del.textContent = "Remove";
+          del.addEventListener("click", function () {
+            window.Store.clearSong(row.id).then(renderSongRows);
+          });
+          wrap.appendChild(del);
+        }
+        saRows.appendChild(wrap);
+      });
+    });
+  }
+
+  if (saBtn) saBtn.addEventListener("click", function () {
+    saPanel.hidden = !saPanel.hidden;
+    if (!saPanel.hidden) renderSongRows();
+  });
+
+  if (saInput) saInput.addEventListener("change", function () {
+    var f = saInput.files && saInput.files[0];
+    if (!f || !saTarget) return;
+    /* 40 MB is far more than a nursery rhyme needs and still well inside a
+       normal IndexedDB quota; refusing politely beats a silent failure. */
+    if (f.size > 40 * 1024 * 1024) {
+      alert("That file is too big (" + Math.round(f.size / 1048576) +
+            " MB). A song should be a few MB.");
+      return;
+    }
+    window.Store.setSong(saTarget, f).then(function (ok) {
+      if (!ok) alert("Could not save that file on this device.");
+      saTarget = null;
+      renderSongRows();
+    });
+  });
+
   /* ---------- sound check (parent-facing diagnostic) ---------------------
      Speech depends on the device's own voice engine, which cannot be tested
      from a development machine. This turns "there's no sound" into something

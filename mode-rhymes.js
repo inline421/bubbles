@@ -33,6 +33,7 @@ window.ModeRhymes = (function () {
   var FACE = "songs/faces/";
   var host, stage, styleEl, wrap, screen = null, timer = null, poll = null;
   var song = null, cueIx = 0, audio = null;
+  var TRACK = {}, URLS = [], tick = null;
 
   function v() { return (window.CONFIG && window.CONFIG.assetVersion) || ""; }
 
@@ -43,14 +44,14 @@ window.ModeRhymes = (function () {
   /* ---- 1. The Wheels on the Bus ---------------------------------------
      Every verse names someone she actually knows; the window with that
      person in it is the one that moves. */
-  var BUS_SEATS = [
-    { id: "dad",     name: "Dad" },
-    { id: "grandpa", name: "Grandpa" },
-    { id: "abuela",  name: "Abuela" },
-    { id: "lauren",  name: "Aunt Lauren" },
-    { id: "oma",     name: "Oma" },
-    { id: "sabrina", name: "Sabrina" }
-  ];
+  /* Rear window first, front window last. Dad drives, so the windscreen is
+     his alone. The drawn bus has seven side windows and nine passengers want
+     a seat, so Indie and Harlow get one each - the thing that actually
+     needed fixing - and Mum rides with the baby in the front window, which
+     is where a mother and a one-year-old would sit anyway. */
+  var BUS_SEATS = [["indie"], ["harlow"], ["oma"], ["grandpa"],
+                   ["abuela"], ["lauren"], ["mom", "sabrina"]];
+  var BUS_DRIVER = "dad";
 
   function busVerse(a, b, c, act, who) {
     return [
@@ -91,10 +92,10 @@ window.ModeRhymes = (function () {
           who: "grandpa abuela lauren oma" },
         { say: "Grandpa, Abuela, Aunt Lauren and Oma, all through the town",
           act: "bob", who: "grandpa abuela lauren oma" } ],
-      [ { say: "The doggies on the bus go woof woof woof", act: "dogs", who: "dogs" },
-        { say: "Woof woof woof, woof woof woof", act: "dogs", who: "dogs" },
+      [ { say: "The doggies on the bus go woof woof woof", act: "dogs", who: "indie harlow" },
+        { say: "Woof woof woof, woof woof woof", act: "dogs", who: "indie harlow" },
         { say: "Indie and Harlow go woof woof woof, all through the town",
-          act: "dogs", who: "dogs" } ],
+          act: "dogs", who: "indie harlow" } ],
       [ { say: "The baby on the bus says wah wah wah", act: "baby", who: "sabrina" },
         { say: "Wah wah wah, wah wah wah", act: "baby", who: "sabrina" },
         { say: "Sabrina on the bus says wah wah wah, all through the town",
@@ -189,12 +190,12 @@ window.ModeRhymes = (function () {
        measured percentage, so these rules position nothing by eye. */
     '.rh-bg{position:absolute;inset:0;width:100%;height:100%;}',
     '.rh-bus{position:absolute;left:50%;bottom:21%;width:76%;max-width:1000px;',
-      'animation:rh-bump 1.15s ease-in-out infinite;}',
+      'animation:rh-bump .62s ease-in-out infinite;}',
     '.rh-bus.hop{animation:rh-hop .5s ease-in-out infinite;}',
-    '@keyframes rh-bump{0%,100%{transform:translate(-50%,0)}',
-      '50%{transform:translate(-50%,-0.9%)}}',
-    '@keyframes rh-hop{0%,100%{transform:translate(-50%,0)}',
-      '40%{transform:translate(-50%,-3%)}}',
+    '@keyframes rh-bump{0%,100%{transform:translate(-50%,0) rotate(0deg)}',
+      '50%{transform:translate(-50%,-1.1%) rotate(-.25deg)}}',
+    '@keyframes rh-hop{0%,100%{transform:translate(-50%,0) rotate(0deg)}',
+      '40%{transform:translate(-50%,-3%) rotate(-.6deg)}}',
     '.rh-busimg{width:100%;height:auto;display:block;',
       'filter:drop-shadow(0 6px 10px rgba(20,40,20,.22));}',
     '.rh-seat{position:absolute;overflow:hidden;border-radius:14%/10%;',
@@ -209,8 +210,8 @@ window.ModeRhymes = (function () {
     '.rh-seat.rock img{transform-origin:50% 85%;',
       'animation:rh-rock 1.1s ease-in-out infinite;}',
     '@keyframes rh-rock{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}',
-    '.rh-wheel{position:absolute;animation:rh-spin 1.6s linear infinite;}',
-    '.rh-wheel.fast{animation-duration:.5s;}',
+    '.rh-wheel{position:absolute;animation:rh-spin .8s linear infinite;}',
+    '.rh-wheel.fast{animation-duration:.32s;}',
     '.rh-wheel svg{width:100%;height:100%;display:block;}',
     '@keyframes rh-spin{to{transform:rotate(360deg)}}',
     '.rh-wiper{position:absolute;width:.55%;background:#3b4250;border-radius:3px;',
@@ -227,8 +228,10 @@ window.ModeRhymes = (function () {
     '.rh-heart.on{opacity:1;animation:rh-float 1.6s ease-out infinite;}',
     '@keyframes rh-float{0%{opacity:0;transform:translateY(20%) scale(.6)}',
       '25%{opacity:1}100%{opacity:0;transform:translateY(-150%) scale(1.15)}}',
-    '.rh-scroll{animation:rh-scroll 9s linear infinite;}',
-    '@keyframes rh-scroll{to{transform:translateX(-50%)}}',
+    '.rh-scroll{transform-box:view-box;',
+      'animation:rh-scroll 5.5s linear infinite;}',
+    '@keyframes rh-scroll{from{transform:translateX(0)}',
+      'to{transform:translateX(-100%)}}',
 
     /* ---- spider ---- */
     '.rh-spider{transform-box:view-box;transform-origin:center;',
@@ -302,11 +305,11 @@ window.ModeRhymes = (function () {
     for (i = 0; i < 6; i++) {
       a = i * 60 * Math.PI / 180;
       bolts += '<circle cx="' + (50 + Math.cos(a) * 26).toFixed(1) +
-               '" cy="' + (50 + Math.sin(a) * 26).toFixed(1) + '" r="5.5" fill="#6d7681"/>';
+               '" cy="' + (50 + Math.sin(a) * 26).toFixed(1) + '" r="7" fill="#4a525c"/>';
     }
     return '<div class="rh-wheel" style="' + at(b) + '">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-      '<circle cx="50" cy="50" r="33" fill="none" stroke="#b6bec7" stroke-width="4"/>' +
+      '<circle cx="50" cy="50" r="34" fill="none" stroke="#8c959f" stroke-width="5"/>' +
       bolts + '</svg></div>';
   }
 
@@ -341,12 +344,11 @@ window.ModeRhymes = (function () {
     /* ---- the bus ---- */
     var b = '<div class="rh-bus"><img class="rh-busimg" src="songs/bus.webp' + v() +
             '" alt="" draggable="false">';
-    /* back to front: the dogs have the rear window, Mom drives */
-    b += seatBox("dogs", BUS.windows[0], ["indie", "harlow"], true);
-    for (i = 0; i < BUS_SEATS.length; i++)
-      b += seatBox(BUS_SEATS[BUS_SEATS.length - 1 - i].id, BUS.windows[i + 1],
-                   [BUS_SEATS[BUS_SEATS.length - 1 - i].id]);
-    b += seatBox("mom", BUS.screen, ["mom"]);
+    /* back to front, then the driver */
+    for (i = 0; i < BUS_SEATS.length && i < BUS.windows.length; i++)
+      b += seatBox(BUS_SEATS[i].join(" "), BUS.windows[i], BUS_SEATS[i],
+                   BUS_SEATS[i].length > 1);
+    b += seatBox(BUS_DRIVER, BUS.screen, [BUS_DRIVER]);
     b += hub(BUS.wheels[0]) + hub(BUS.wheels[1]);
     b += '<div class="rh-wiper" style="left:79.6%;top:30%;height:12%"></div>';
     b += '<div class="rh-wiper" style="left:82.6%;top:30%;height:12%"></div>';
@@ -459,8 +461,11 @@ window.ModeRhymes = (function () {
     var seats = root.querySelectorAll(".rh-seat");
     var who = " " + (cue.who || "") + " ";
     [].forEach.call(seats, function (g) {
-      var id = g.getAttribute("data-who");
-      var on = who.indexOf(" " + id + " ") >= 0;
+      /* a window can hold more than one passenger, so it lights up if ANY
+         of the people in it is the one being sung about */
+      var on = g.getAttribute("data-who").split(" ").some(function (id) {
+        return who.indexOf(" " + id + " ") >= 0;
+      });
       g.classList.toggle("dim", !!cue.who && !on);
       g.classList.toggle("bob", on && cue.act === "bob");
       g.classList.toggle("pulse", on && (cue.act === "love" || cue.act === "dogs"));
@@ -510,6 +515,13 @@ window.ModeRhymes = (function () {
   function clearTimers() {
     if (timer) { clearTimeout(timer); timer = null; }
     if (poll) { clearInterval(poll); poll = null; }
+    if (tick) { clearInterval(tick); tick = null; }
+  }
+
+  function stopTrack() {
+    if (!audio) return;
+    try { audio.onended = null; audio.pause(); } catch (e) {}
+    audio = null;
   }
 
   function showLine(text) {
@@ -564,13 +576,64 @@ window.ModeRhymes = (function () {
     }
   }
 
+  function loadTracks() {
+    if (!window.Store || !window.Store.getSong) return;
+    SONGS.forEach(function (sg) {
+      window.Store.getSong(sg.id).then(function (blob) {
+        if (!blob) return;
+        try {
+          var u = URL.createObjectURL(blob);
+          URLS.push(u);
+          var el = new Audio(u);
+          el.preload = "auto";
+          TRACK[sg.id] = el;
+        } catch (e) {}
+      });
+    });
+  }
+
+  /* With a real recording there is one continuous file and no cue list to
+     follow, so the picture is spread evenly across the verses. These rhymes
+     repeat a verse of near-identical length, so even division lands close;
+     a tap nudges it along if it drifts. */
+  function startTrack(sg, el) {
+    var n = sg.cues.length;
+    audio = el;
+    try { el.currentTime = 0; } catch (e) {}
+    var p = el.play();
+    if (p && p.catch) p.catch(function () {});
+
+    var last = -1;
+    tick = setInterval(function () {
+      var d = el.duration;
+      if (!d || !isFinite(d) || d <= 0) return;
+      var i = Math.min(n - 1, Math.floor(el.currentTime / d * n));
+      if (i !== last) {
+        last = i; cueIx = i;
+        var cue = sg.cues[i];
+        (APPLY[sg.id] || function () {})(screen, cue);
+        showLine(cue.say);
+      }
+    }, 120);
+    el.onended = function () { toPicker(); };
+  }
+
   /* a tap anywhere skips to the next verse (bus) or the next line */
   function skip() {
     if (!song) return;
+    var step = (song.id === "bus") ? 3 : 1;
+    var next = Math.min(song.cues.length, (Math.floor(cueIx / step) + 1) * step);
+    if (audio) {
+      var d = audio.duration;
+      if (d && isFinite(d)) {
+        if (next >= song.cues.length) { toPicker(); return; }
+        try { audio.currentTime = next / song.cues.length * d; } catch (e) {}
+      }
+      return;
+    }
     clearTimers();
     if (window.Sound && window.Sound.hush) window.Sound.hush();
-    var step = (song.id === "bus") ? 3 : 1;
-    cueIx = Math.min(song.cues.length, (Math.floor(cueIx / step) + 1) * step);
+    cueIx = next;
     runCue();
   }
 
@@ -586,6 +649,7 @@ window.ModeRhymes = (function () {
 
   function toPicker() {
     clearTimers();
+    stopTrack();
     if (window.Sound && window.Sound.hush) window.Sound.hush();
     song = null; cueIx = 0;
     wrap.innerHTML = "";
@@ -610,6 +674,7 @@ window.ModeRhymes = (function () {
 
   function play(sg) {
     clearTimers();
+    stopTrack();
     song = sg; cueIx = 0;
     wrap.innerHTML = "";
     screen = document.createElement("div");
@@ -628,6 +693,13 @@ window.ModeRhymes = (function () {
     screen.appendChild(back);
     screen.addEventListener("pointerdown", skip);
     wrap.appendChild(screen);
+
+    var el = TRACK[sg.id];
+    if (el) {
+      /* start it inside this gesture, then let the clock drive the picture */
+      startTrack(sg, el);
+      return;
+    }
     /* let the picture paint before the first word, or the first animation
        is applied to a tree that is not laid out yet and does not run */
     timer = setTimeout(runCue, 420);
@@ -647,11 +719,19 @@ window.ModeRhymes = (function () {
     wrap.className = "rh-wrap";
     stage.appendChild(wrap);
     toPicker();
+
+    /* Pull any recordings the parent has put on this device BEFORE a card is
+       tapped. iOS will only start audio inside the gesture that asked for it,
+       and an IndexedDB read is async - read it later and the play() call is
+       no longer "in" the tap, and nothing sounds. */
+    loadTracks();
   }
 
   function stop() {
     clearTimers();
-    if (audio) { try { audio.pause(); } catch (e) {} audio = null; }
+    stopTrack();
+    URLS.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    URLS = []; TRACK = {};
     if (window.Sound && window.Sound.hush) window.Sound.hush();
     song = null; cueIx = 0; screen = null;
     if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
