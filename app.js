@@ -471,6 +471,14 @@
   saScrim.hidden = true;
   document.body.appendChild(saScrim);
 
+  /* Move the sheet out to <body>. position:fixed is resolved against the
+     nearest ancestor with a transform, filter or perspective - not the
+     viewport - so leaving it inside .menu-foot means any transform anywhere
+     up that chain silently re-anchors it somewhere off screen. Reparenting
+     removes the whole class of bug instead of chasing which ancestor did it. */
+  if (saPanel && saPanel.parentNode !== document.body) document.body.appendChild(saPanel);
+  if (saInput && saInput.parentNode !== document.body) document.body.appendChild(saInput);
+
   var saDone = document.createElement("button");
   saDone.type = "button";
   saDone.id = "song-audio-done";
@@ -484,6 +492,17 @@
   }
   saDone.addEventListener("click", closeSongPanel);
   saScrim.addEventListener("click", closeSongPanel);
+
+  (function () {
+    var foot = document.querySelector(".menu-foot");
+    if (!foot) return;
+    var v = document.createElement("span");
+    v.className = "foot-note";
+    v.id = "build-label";
+    v.textContent = "v" + String(CFG.assetVersion || "").replace("?v=", "");
+    v.style.cssText = "opacity:.5;display:block;margin-top:6px";
+    foot.appendChild(v);
+  })();
 
   if (saBtn) saBtn.addEventListener("click", function () {
     var show = saPanel.hidden;
