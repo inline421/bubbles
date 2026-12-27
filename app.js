@@ -446,9 +446,50 @@
     });
   }
 
+  /* The panel used to be an ordinary block at the end of the menu foot. On a
+     full menu that put it ~1200px down a 945px screen: it opened correctly
+     and was simply below the bottom of the display, which looks exactly like
+     the button doing nothing. It is a centred sheet now, so it cannot fall
+     off any screen. Styles are injected here rather than added to style.css,
+     which both sessions on this repo edit. */
+  var saStyle = document.createElement("style");
+  saStyle.textContent = [
+    "#song-audio-scrim{position:fixed;inset:0;z-index:60;background:rgba(8,12,24,.55)}",
+    "#song-audio-panel{position:fixed;z-index:61;left:50%;top:50%;",
+      "transform:translate(-50%,-50%);width:min(560px,92vw);max-height:80vh;",
+      "overflow:auto;background:#fdfbf6;color:#23304f;border-radius:18px;",
+      "padding:22px 20px 18px;box-shadow:0 20px 50px rgba(6,10,24,.5);",
+      "text-align:center}",
+    "#song-audio-panel .foot-note{color:#51607d;margin:0 0 14px}",
+    "#song-audio-panel .ghost-btn{color:#23304f;border-color:#b9c4d6}",
+    "#song-audio-done{margin-top:16px}"
+  ].join("");
+  document.head.appendChild(saStyle);
+
+  var saScrim = document.createElement("div");
+  saScrim.id = "song-audio-scrim";
+  saScrim.hidden = true;
+  document.body.appendChild(saScrim);
+
+  var saDone = document.createElement("button");
+  saDone.type = "button";
+  saDone.id = "song-audio-done";
+  saDone.className = "ghost-btn";
+  saDone.textContent = "Done";
+  if (saPanel) saPanel.appendChild(saDone);
+
+  function closeSongPanel() {
+    if (saPanel) saPanel.hidden = true;
+    saScrim.hidden = true;
+  }
+  saDone.addEventListener("click", closeSongPanel);
+  saScrim.addEventListener("click", closeSongPanel);
+
   if (saBtn) saBtn.addEventListener("click", function () {
-    saPanel.hidden = !saPanel.hidden;
-    if (!saPanel.hidden) renderSongRows();
+    var show = saPanel.hidden;
+    saPanel.hidden = !show;
+    saScrim.hidden = !show;
+    if (show) renderSongRows();
   });
 
   if (saInput) saInput.addEventListener("change", function () {
