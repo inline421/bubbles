@@ -866,6 +866,47 @@ window.ModeRhymes = (function () {
      Shoulders is - the number of verses is derived from the recording too,
      and the cue list is rebuilt to match. That is what was wrong there: the
      file has EIGHT verses and the list had six, so nothing could line up. */
+  /* ---- recordings we have actually transcribed -------------------------
+     Guessing where the singing starts from the audio alone was wrong in one
+     specific, repeatable way: a recording opens with an instrumental intro,
+     and the first NOTE is not the first WORD. On the Wheels on the Bus file
+     the first note is at 3.5s and the first word at 8.32s, so every verse
+     fired 4.8 seconds early - which is what "you are still too early on the
+     wipers" was, all along. Not drift, a constant offset.
+
+     So this file was run through speech recognition with word-level
+     timestamps, and these are the times it actually sings:
+
+        the wheels on the bus ...  8.32
+        round and round ...       11.82
+        the wheels ... town       14.28
+        the wipers ...            19.82
+        the horn ...              30.54
+        the doors ...             41.78
+        the mommy ...             75.26      (8.32 + 6 x 11.157)
+
+     A straight line through the first and last verse fits every measured
+     verse to within 0.35s, so the whole song is first + n * 11.157 with the
+     three lines at 0, 0.30 and 0.53 of a verse.
+
+     Matched on duration because that is what identifies a recording without
+     reading its bytes. Anything else falls back to measurement, and a
+     parent's own taps beat both. */
+  var KNOWN = [
+    { song: "bus", dur: 91.12, tol: 0.4,
+      first: 8.32, verse: 11.157, verses: 7, offsets: [0, 0.30, 0.53],
+      note: "Singing Bell, vocals by Sonia Ter Hovanessian" }
+  ];
+
+  function knownFor(sg, m) {
+    if (!m || !m.dur) return null;
+    for (var i = 0; i < KNOWN.length; i++) {
+      var k = KNOWN[i];
+      if (k.song === sg.id && Math.abs(k.dur - m.dur) <= k.tol) return k;
+    }
+    return null;
+  }
+
   /* Taps a parent recorded beat any measurement, so they win outright. */
   function savedMarks(id) {
     try {
@@ -878,6 +919,20 @@ window.ModeRhymes = (function () {
   function planSong(sg, m) {
     var i, t = [], n;
     var marks = savedMarks(sg.id);
+
+    /* A transcribed recording beats any measurement; only the parent's own
+       taps beat it. */
+    if (!marks) {
+      var K = knownFor(sg, m);
+      if (K) {
+        if (sg.rebuild) sg.cues = sg.rebuild(K.verses);
+        n = sg.cues.length;
+        var per = K.offsets.length;
+        for (i = 0; i < n; i++)
+          t.push(K.first + Math.floor(i / per) * K.verse + K.offsets[i % per] * K.verse);
+        return t;
+      }
+    }
     if (marks) {
       var per = sg.offsets ? sg.offsets.length : 1;
       var gaps = [], k;
