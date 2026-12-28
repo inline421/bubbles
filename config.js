@@ -206,7 +206,7 @@ window.CONFIG = {
   characterSrc: "character.webp",
   /* appended to the bundled image URL for the same reason every script URL
      carries one: a fresh index.html must never pair with a stale cached asset */
-  assetVersion: "?v=3.54.0",
+  assetVersion: "?v=3.56.0",
   characterAspect: 896/1195,
 
 
@@ -356,7 +356,7 @@ window.CONFIG = {
         { n:"Bicycle",   f:"bike",      x:50, y:88, s:16, sound:"Ring ring", sfx:"bicycle", call:"ding" }
       ]},
 
-    /* ---- four rooms and a garden (added 3.54.0) -------------------------
+    /* ---- four rooms and a garden (added 3.40.0) -------------------------
        Farm / Ocean / Jungle / Town are all places she is taken to. These
        four are the places she already is: the words come from her own day,
        which is where a 15-month-old's vocabulary actually comes from. The
@@ -432,12 +432,17 @@ window.CONFIG = {
        something - a shelf and a nightstand - rather than floating. */
     { id:"bedtime", title:"Bedtime", sun:false,
       sky:["#39406e","#6468a0"], ground:"#8a6446", ground2:"#6b4b33", groundTop:72,
+      /* Each pair shares one x/y/s so the front half lands exactly over the
+         back half. z:200 puts a front half above every sticker. */
       decor:[
         { k:"nightwindow", x:74, y:26, s:26, z:1 },
+        { k:"nightframe",  x:74, y:26, s:26, z:200 },
         { k:"shelf",       x:17, y:44, s:30, z:1 },
+        { k:"shelffront",  x:17, y:44, s:30, z:200 },
         { k:"nightstand",  x:92, y:70, s:17, z:1 },
         { k:"rug",         x:44, y:93, s:64, z:1, o:.95 },
-        { k:"crib",        x:46, y:70, s:46, z:3 }
+        { k:"crib",        x:46, y:70, s:46, z:3 },
+        { k:"cribfront",   x:46, y:70, s:46, z:200 }
       ],
       items:[
         { n:"Moon",   f:"moon",   x:68, y:22, s:7,  sound:"Shhh" },

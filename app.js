@@ -404,6 +404,105 @@
   var saInput = document.getElementById("song-audio-input");
   var saTarget = null;
 
+  /* ---- teaching it the timing by hand ---------------------------------
+     Finding where each verse starts by analysing the audio works, but only
+     if the recording is the one it was measured against. A parent can load
+     any file, and then the only reliable source of truth is a person
+     listening. So: play the song, tap once as each verse begins, and those
+     taps are used from then on. Seven taps, once, and it is exact.
+
+     Stored in localStorage rather than the song database because it is a
+     handful of numbers, and because losing them should cost a re-tap, not
+     a re-import of the audio. */
+  (function () {
+    var st = document.createElement("style");
+    st.textContent =
+      "#tap-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;" +
+      "justify-content:center;background:rgba(10,12,18,.92);padding:24px}" +
+      ".tap-inner{width:min(520px,92vw);text-align:center;color:#eef1f6;" +
+      "font:17px/1.5 -apple-system,system-ui,sans-serif}" +
+      ".tap-title{font-size:21px;font-weight:700;margin:0 0 6px}" +
+      ".tap-help{margin:0 0 20px;color:#9aa3b2;font-size:15px}" +
+      ".tap-big{width:min(300px,70vw);height:min(300px,70vw);border-radius:50%;" +
+      "border:0;background:#3a6ea8;color:#fff;font:inherit;font-size:34px;font-weight:700;" +
+      "-webkit-tap-highlight-color:transparent;touch-action:manipulation}" +
+      ".tap-big:active{background:#2f6f4f;transform:scale(.97)}" +
+      ".tap-count{margin:16px 0 18px;color:#9aa3b2;font-size:15px;min-height:1.4em}" +
+      ".tap-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}";
+    document.head.appendChild(st);
+  })();
+
+  function marksKey(id) { return "playtime.marks." + id; }
+  function marksFor(id) {
+    try {
+      var raw = localStorage.getItem(marksKey(id));
+      var a = raw ? JSON.parse(raw) : null;
+      return (a && a.length >= 2) ? a : null;
+    } catch (e) { return null; }
+  }
+  function saveMarks(id, arr) {
+    try { localStorage.setItem(marksKey(id), JSON.stringify(arr)); } catch (e) {}
+  }
+
+  function startTapAlong(row) {
+    window.Store.getSong(row.id).then(function (blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      var audio = new Audio(url);
+      var marks = [];
+
+      var sheet = document.createElement("div");
+      sheet.id = "tap-sheet";
+      sheet.innerHTML =
+        '<div class="tap-inner">' +
+          '<p class="tap-title">' + row.title + '</p>' +
+          '<p class="tap-help">Tap the big button each time a new verse starts.' +
+          ' The first tap is the first word sung.</p>' +
+          '<button type="button" class="tap-big">Tap</button>' +
+          '<p class="tap-count">no taps yet</p>' +
+          '<div class="tap-row">' +
+            '<button type="button" class="ghost-btn subtle tap-undo">Undo last</button>' +
+            '<button type="button" class="ghost-btn subtle tap-save">Save</button>' +
+            '<button type="button" class="ghost-btn subtle tap-cancel">Cancel</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(sheet);
+
+      var count = sheet.querySelector(".tap-count");
+      function show() {
+        count.textContent = marks.length
+          ? marks.length + " tap" + (marks.length > 1 ? "s" : "") +
+            "  \u2014  last at " + marks[marks.length - 1].toFixed(1) + "s"
+          : "no taps yet";
+      }
+      sheet.querySelector(".tap-big").addEventListener("pointerdown", function () {
+        if (audio.paused) return;
+        marks.push(audio.currentTime); show();
+      });
+      sheet.querySelector(".tap-undo").addEventListener("click", function () {
+        marks.pop(); show();
+      });
+      function close() {
+        try { audio.pause(); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        sheet.remove(); renderSongRows();
+      }
+      sheet.querySelector(".tap-save").addEventListener("click", function () {
+        if (marks.length >= 2) saveMarks(row.id, marks);
+        close();
+      });
+      sheet.querySelector(".tap-cancel").addEventListener("click", close);
+      audio.addEventListener("ended", function () {
+        if (marks.length >= 2) saveMarks(row.id, marks);
+        close();
+      });
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {
+        count.textContent = "The browser would not start the audio - tap Cancel and try again.";
+      });
+    });
+  }
+
   function renderSongRows() {
     if (!saRows || !window.Store || !window.Store.songIds) return;
     window.Store.songIds().then(function (have) {
@@ -432,6 +531,13 @@
         wrap.appendChild(name); wrap.appendChild(pick);
 
         if (has) {
+          var tap = document.createElement("button");
+          tap.type = "button";
+          tap.className = "ghost-btn subtle";
+          tap.textContent = marksFor(row.id) ? "Re-tap timing" : "Tap along";
+          tap.addEventListener("click", function () { startTapAlong(row); });
+          wrap.appendChild(tap);
+
           var del = document.createElement("button");
           del.type = "button";
           del.className = "ghost-btn subtle";

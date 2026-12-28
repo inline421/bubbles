@@ -866,8 +866,34 @@ window.ModeRhymes = (function () {
      Shoulders is - the number of verses is derived from the recording too,
      and the cue list is rebuilt to match. That is what was wrong there: the
      file has EIGHT verses and the list had six, so nothing could line up. */
+  /* Taps a parent recorded beat any measurement, so they win outright. */
+  function savedMarks(id) {
+    try {
+      var raw = localStorage.getItem("playtime.marks." + id);
+      var a = raw ? JSON.parse(raw) : null;
+      return (a && a.length >= 2) ? a : null;
+    } catch (e) { return null; }
+  }
+
   function planSong(sg, m) {
     var i, t = [], n;
+    var marks = savedMarks(sg.id);
+    if (marks) {
+      var per = sg.offsets ? sg.offsets.length : 1;
+      var gaps = [], k;
+      for (k = 1; k < marks.length; k++) gaps.push(marks[k] - marks[k - 1]);
+      gaps.sort(function (a, b) { return a - b; });
+      var P = gaps[Math.floor(gaps.length / 2)] || (m && m.verse) || 10;
+      if (sg.rebuild) sg.cues = sg.rebuild(marks.length);
+      n = sg.cues.length;
+      for (i = 0; i < n; i++) {
+        var v = Math.floor(i / per);
+        var start = v < marks.length ? marks[v]
+                                     : marks[marks.length - 1] + (v - marks.length + 1) * P;
+        t.push(start + (sg.offsets ? sg.offsets[i % per] : 0) * P);
+      }
+      return t;
+    }
     var ok = m && m.verse > 2 && sg.offsets &&
              (m.last - m.first) > m.verse * 0.8;
     if (ok) {

@@ -142,6 +142,13 @@ window.ModeScene = (function () {
        The sky/ground gradient becomes a wall and a floor as soon as a scene
        sets `sun:false`; these pieces are what then make it read as a room
        rather than two coloured bands. */
+    /* The window, the crib and the shelf each come in two halves: a back
+       that sits behind the stickers and a front that sits in front of them.
+       Stickers are drawn above all scenery (their z is 10 + their y, so
+       that something lower on screen wins a tap), which meant the moon sat
+       on top of the window bars, the teddy in front of the crib rail and
+       the book over the shelf edge instead of on it. The front halves use
+       a z far above any sticker so they close over the top. */
     nightwindow: function () {
       return '<svg viewBox="0 0 100 112" aria-hidden="true">' +
         '<rect x="2" y="2" width="96" height="98" rx="6" fill="#141a38"/>' +
@@ -149,7 +156,10 @@ window.ModeScene = (function () {
         '<circle cx="26" cy="24" r="2.2"/><circle cx="64" cy="16" r="1.6"/>' +
         '<circle cx="80" cy="38" r="2"/><circle cx="42" cy="50" r="1.5"/>' +
         '<circle cx="18" cy="64" r="1.8"/><circle cx="72" cy="76" r="1.5"/>' +
-        '<circle cx="34" cy="86" r="1.4"/><circle cx="56" cy="66" r="1.2"/></g>' +
+        '<circle cx="34" cy="86" r="1.4"/><circle cx="56" cy="66" r="1.2"/></g></svg>';
+    },
+    nightframe: function () {
+      return '<svg viewBox="0 0 100 112" aria-hidden="true">' +
         '<rect x="2" y="2" width="96" height="98" rx="6" fill="none" stroke="#efe8d8" stroke-width="7"/>' +
         '<rect x="46" y="2" width="8" height="98" fill="#efe8d8"/>' +
         '<rect x="2" y="47" width="96" height="8" fill="#efe8d8"/>' +
@@ -174,6 +184,11 @@ window.ModeScene = (function () {
         '<g stroke="#9a6c42" stroke-width=".7" opacity=".55">' +
         '<path d="M14 6.5 h22"/><path d="M48 7.4 h30"/></g>' +
         '<rect x="0" y="10" width="100" height="1.6" fill="#7d5730" opacity=".5"/></svg>';
+    },
+    shelffront: function () {
+      return '<svg viewBox="0 0 100 24" aria-hidden="true">' +
+        '<rect x="0" y="5.4" width="100" height="5.6" rx="2.4" fill="#a8763f"/>' +
+        '<rect x="0" y="9.4" width="100" height="1.8" fill="#7d5730" opacity=".55"/></svg>';
     },
     rug: function () {
       return '<svg viewBox="0 0 100 44" aria-hidden="true">' +
@@ -297,27 +312,25 @@ window.ModeScene = (function () {
         '<rect x="10" y="140" width="80" height="6" rx="2" fill="#9c6a47"/></svg>';
     },
     crib: function () {
-      var bars = "", i;
-      for (i = 0; i < 11; i++)
-        bars += '<rect x="' + (10 + i * 7.6) + '" y="26" width="3.4" height="40" rx="1.7" fill="#d9bfa4"/>';
       return '<svg viewBox="0 0 100 92" aria-hidden="true">' +
-        /* back panel, seen between the bars */
         '<rect x="8" y="26" width="84" height="40" fill="#f0e2d2" opacity=".55"/>' +
-        /* mattress and blanket, behind the near rail */
         '<rect x="10" y="52" width="80" height="16" rx="4" fill="#fdf7ee"/>' +
         '<path d="M10 58 h80 v6 q0 4 -4 4 H14 q-4 0 -4 -4 Z" fill="#a8c6d8"/>' +
         '<path d="M14 58 q10 4 20 0 t20 0 t20 0" stroke="#ffffff" stroke-width="1.6" fill="none" opacity=".7"/>' +
-        bars +
-        /* rails */
+        '</svg>';
+    },
+    cribfront: function () {
+      var bars = "", i;
+      for (i = 0; i < 11; i++)
+        bars += '<rect x="' + (10 + i * 7.6) + '" y="26" width="3.4" height="40" rx="1.7" fill="#d9bfa4"/>';
+      return '<svg viewBox="0 0 100 92" aria-hidden="true">' + bars +
         '<rect x="6" y="22" width="88" height="6" rx="3" fill="#c49b74"/>' +
         '<rect x="6" y="22" width="88" height="2.4" rx="1.2" fill="#dcb790"/>' +
         '<rect x="6" y="64" width="88" height="6" rx="3" fill="#c49b74"/>' +
-        /* end posts */
         '<rect x="4" y="16" width="8" height="64" rx="4" fill="#b98a63"/>' +
         '<rect x="88" y="16" width="8" height="64" rx="4" fill="#b98a63"/>' +
         '<circle cx="8" cy="16" r="4.6" fill="#c49b74"/>' +
         '<circle cx="92" cy="16" r="4.6" fill="#c49b74"/>' +
-        /* feet */
         '<rect x="9" y="80" width="7" height="10" rx="2.5" fill="#a87c57"/>' +
         '<rect x="84" y="80" width="7" height="10" rx="2.5" fill="#a87c57"/></svg>';
     },
