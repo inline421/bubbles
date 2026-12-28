@@ -895,6 +895,23 @@ window.ModeRhymes = (function () {
   var KNOWN = [
     { song: "bus", dur: 91.12, tol: 0.4,
       first: 8.32, verse: 11.157, verses: 7, offsets: [0, 0.30, 0.53],
+      note: "Singing Bell, vocals by Sonia Ter Hovanessian" },
+
+    /* Head, Shoulders, Knees and Toes, transcribed the same way. The earlier
+       guess was 8 verses of 13.09s starting at 6.85 and it was, as reported,
+       way off. The recording is SIX verses of 17.468s and the first word is
+       at 8.74 - the gap before it is introduction again.
+
+         head 8.74  shoulders 10.14  knees 10.72  toes 11.10 ...
+         second line from 12.82
+         and eyes 17.68  and ears 18.76  and mouth 19.74  and nose 20.78
+         fourth line from 21.56
+
+       Verse six works out at 96.08 and the transcript hears "head" at 96.08.
+       Every cue below lands within 150ms of a sung word, most of them exact. */
+    { song: "body", dur: 120.03, tol: 0.5,
+      first: 8.74, verse: 17.468, verses: 6,
+      offsets: [0.0, 0.0847, 0.1231, 0.1431, 0.1654, 0.2078, 0.2336, 0.3183, 0.3567, 0.3767, 0.399, 0.4414, 0.5118, 0.5736, 0.6297, 0.6893, 0.7339, 0.8186, 0.857, 0.877, 0.8994, 0.9417],
       note: "Singing Bell, vocals by Sonia Ter Hovanessian" }
   ];
 
