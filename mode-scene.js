@@ -224,8 +224,10 @@ window.ModeScene = (function () {
         g + '</svg>';
     },
     tub: function () {
-      /* A roll-top tub on feet. The old one was a rounded rectangle with a
-         flat blue band in it, which is what read as cheap. */
+      /* NOT split into back and front, deliberately. The crib needed it
+         because bars obviously pass in front of what is behind them; a bath
+         rim does not, and splitting it put a white bar across the duck's
+         face. Toys sitting over the near rim reads correctly. */
       return '<svg viewBox="0 0 100 56" aria-hidden="true">' +
         '<defs>' +
           '<linearGradient id="tubG" x1="0" y1="0" x2="0" y2="1">' +
@@ -234,21 +236,15 @@ window.ModeScene = (function () {
           '<linearGradient id="waterG" x1="0" y1="0" x2="0" y2="1">' +
             '<stop offset="0" stop-color="#a9e0f3"/><stop offset="1" stop-color="#6ab8dc"/></linearGradient>' +
         '</defs>' +
-        /* tap */
         '<path d="M92 2 q7 0 7 8 v5" stroke="#c7b27a" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
         '<circle cx="92" cy="2.5" r="2.6" fill="#d8c48d"/>' +
-        /* feet */
         '<g fill="#cfd9e0"><path d="M14 44 q-5 1 -5 6 h12 q0 -5 -5 -6 Z"/>' +
         '<path d="M82 44 q5 1 5 6 H75 q0 -5 5 -6 Z"/></g>' +
-        /* body */
         '<path d="M6 14 q0 -3 4 -3 h80 q4 0 4 3 v16 q0 16 -17 16 H23 Q6 46 6 30 Z" fill="url(#tubG)"/>' +
-        /* water with a wavy top */
         '<path d="M11 21 q10 3 19 0 t19 0 t19 0 t17 0 v8 q0 12 -13 12 H24 Q11 41 11 29 Z" fill="url(#waterG)"/>' +
-        /* foam */
         '<g fill="#ffffff" opacity=".85">' +
         '<circle cx="24" cy="21" r="4.2"/><circle cx="33" cy="19" r="3.2"/>' +
         '<circle cx="63" cy="20" r="3.6"/><circle cx="71" cy="21.5" r="2.6"/></g>' +
-        /* rolled rim, drawn last so it sits over the water */
         '<path d="M4 11 h92 q4 0 4 4 t-4 4 H4 q-4 0 -4 -4 t4 -4 Z" fill="#ffffff"/>' +
         '<path d="M4 11 h92 q4 0 4 4 t-4 4 H4 q-4 0 -4 -4 t4 -4 Z" fill="none" stroke="#c6d4dc" stroke-width="1.4"/>' +
         '<path d="M10 30 q0 10 11 10" stroke="#ffffff" stroke-width="2.6" fill="none" opacity=".75" stroke-linecap="round"/>' +
