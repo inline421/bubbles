@@ -33,6 +33,12 @@ window.ModeRhymes = (function () {
   var FACE = "songs/faces/";
   var host, stage, styleEl, wrap, screen = null, timer = null, poll = null;
   var MEASURE = {}, TIMES = {};
+  var doorTimer = null;
+  /* Deliberately NOT cleared by clearTimers(): that runs after every cue,
+     and the doors have to keep swinging across all three cues of the verse. */
+  function stopDoors() {
+    if (doorTimer) { clearInterval(doorTimer); doorTimer = null; }
+  }
   var song = null, cueIx = 0, audio = null;
   var TRACK = {}, URLS = [], tick = null;
 
@@ -312,6 +318,18 @@ window.ModeRhymes = (function () {
     '.rh-sun.on{transform:scale(1.15);opacity:1;}',
 
     /* ---- body ---- */
+    /* ---- the bus doors ------------------------------------------------
+       Colours sampled from the artwork so the shut door is invisible:
+       leaf #f8c72b, linework #4d260a. */
+    '.rh-door{position:absolute;overflow:hidden;border-radius:2px;}',
+    '.rh-doorway{position:absolute;inset:0;background:linear-gradient(180deg,#3a2410,#241607);}',
+    '.rh-leaf{position:absolute;top:0;height:100%;width:50%;background:#f8c72b;',
+    '  border:2px solid #4d260a;box-sizing:border-box;',
+    '  transition:transform .42s cubic-bezier(.4,0,.2,1);}',
+    '.rh-leaf-l{left:0;transform-origin:left center;}',
+    '.rh-leaf-r{right:0;transform-origin:right center;}',
+    '.rh-door.open .rh-leaf-l{transform:scaleX(.14);}',
+    '.rh-door.open .rh-leaf-r{transform:scaleX(.14);}',
     '.rh-part{opacity:0;transition:opacity .18s;}',
     '.rh-part.on{opacity:1;animation:rh-ring .72s ease-out infinite;}',
     /* the Head/Shoulders screen: her own picture with rings laid over it */
@@ -422,6 +440,14 @@ window.ModeRhymes = (function () {
       '<g transform="translate(400,0)">' + strip + dash + '</g></g></svg>';
 
     /* ---- the bus ---- */
+    /* The doors verse. The bus is a drawn picture, so the door is painted on
+       and cannot move by itself. These two leaves sit exactly on top of the
+       one in the artwork - the box was measured from the image by finding
+       the three vertical lines of the bi-fold door at x=745, 797 and 850 of
+       1100, running y=82..375 of 439 - and fold back to show the stairwell
+       behind. With the leaves shut it is pixel-for-pixel the drawn door, so
+       nothing looks different until the verse starts. */
+    var DOOR = {"left": 67.73, "top": 18.68, "width": 9.64, "height": 66.74};
     var b = '<div class="rh-bus"><img class="rh-busimg" src="songs/bus.webp' + v() +
             '" alt="" draggable="false">';
     /* back to front, then the driver */
@@ -429,6 +455,11 @@ window.ModeRhymes = (function () {
       b += seatBox(BUS_SEATS[i].join(" "), BUS.windows[i], BUS_SEATS[i],
                    BUS_SEATS[i].length > 1);
     b += seatBox(BUS_DRIVER, BUS.screen, [BUS_DRIVER]);
+    b += '<div class="rh-door" style="left:' + DOOR.left + '%;top:' + DOOR.top +
+         '%;width:' + DOOR.width + '%;height:' + DOOR.height + '%">' +
+           '<span class="rh-doorway"></span>' +
+           '<i class="rh-leaf rh-leaf-l"></i><i class="rh-leaf rh-leaf-r"></i>' +
+         '</div>';
     b += hub(BUS.wheels[0]) + hub(BUS.wheels[1]);
     b += '<div class="rh-wiper" style="left:79.6%;top:30%;height:12%"></div>';
     b += '<div class="rh-wiper" style="left:82.6%;top:30%;height:12%"></div>';
@@ -619,10 +650,20 @@ window.ModeRhymes = (function () {
     [].forEach.call(root.querySelectorAll(".rh-wiper"), function (e) {
       e.classList.toggle("on", cue.act === "wipers");
     });
-    /* "doors" and "drive" are new verses, from the recording's own order. */
-    if (cue.act === "doors" || cue.act === "drive") {
-      var b2 = root.querySelector(".rh-bus");
-      if (b2) b2.classList.toggle("hop", cue.act === "doors");
+    /* "doors" and "drive" are verses from the recording's own order. The
+       doors open and shut on a timer for as long as that verse is singing;
+       anything else shuts them and clears the timer. */
+    var door = root.querySelector(".rh-door");
+    if (door) {
+      if (doorTimer) { clearInterval(doorTimer); doorTimer = null; }
+      if (cue.act === "doors") {
+        door.classList.add("open");
+        doorTimer = setInterval(function () {
+          door.classList.toggle("open");
+        }, 820);
+      } else {
+        door.classList.remove("open");
+      }
     }
     [].forEach.call(root.querySelectorAll(".rh-wheel"), function (e) {
       e.classList.toggle("fast", cue.act === "wheels");
@@ -1098,6 +1139,7 @@ window.ModeRhymes = (function () {
   }
 
   function toPicker() {
+    stopDoors();
     clearTimers();
     stopTrack();
     if (window.Sound && window.Sound.hush) window.Sound.hush();
@@ -1181,6 +1223,7 @@ window.ModeRhymes = (function () {
   }
 
   function stop() {
+    stopDoors();
     clearTimers();
     stopTrack();
     URLS.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });

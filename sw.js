@@ -21,7 +21,7 @@
    Escape hatch: loading the app with ?sw=off unregisters this worker and
    clears its caches. If this file is ever the problem, that is the way out.
 */
-var VERSION = "3.59.0";
+var VERSION = "3.60.0";
 var CACHE   = "playtime-" + VERSION;
 
 self.addEventListener("install", function () {
